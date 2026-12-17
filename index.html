@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>아들 공부 & 시험 기록장</title>
+  <!-- 아이폰 홈 화면 아이콘 ('아' 대신 파란 바탕 책 아이콘) -->
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%234f46e5'/><text x='90' y='125' font-size='95' text-anchor='middle'>📚</text></svg>" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="공부기록장" />
+  <meta name="theme-color" content="#4f46e5" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background: #f3f4f6; color: #111827; padding-bottom: 40px;
+    }
+    header {
+      background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff;
+      padding: 20px 16px 16px; position: sticky; top: 0; z-index: 10;
+      box-shadow: 0 2px 10px rgba(79,70,229,0.25);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .sync-badge {
+      font-size: 12px; background: rgba(255,255,255,0.2); padding: 4px 10px;
+      border-radius: 999px; display: flex; align-items: center; gap: 5px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    .dot.saving { background: #facc15; }
+    .dot.error { background: #f87171; }
+    .role-tabs {
+      display: flex; gap: 8px; margin-top: 12px;
+    }
+    .role-btn {
+      flex: 1; padding: 7px 0; border: 1px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.12); color: #fff; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .role-btn.active { background: #fff; color: #4f46e5; border-color: #fff; }
+    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box { background: #f8fafc; border-radius: 12px; padding: 10px 6px; text-align: center; }
+    .stat-num { font-size: 18px; font-weight: 800; color: #4f46e5; }
+    .stat-label { font-size: 11px; color: #6b7280; margin-top: 2px; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 10px;
+      font-size: 14px; font-family: inherit; margin-bottom: 8px; background: #fff;
+    }
+    .row { display: flex; gap: 8px; }
+    .row > * { flex: 1; }
+    .btn {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: #4f46e5; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-sm {
+      padding: 6px 10px; font-size: 12px; border-radius: 8px; border: none;
+      background: #eef2ff; color: #4f46e5; font-weight: 600; cursor: pointer;
+    }
+    .btn-del { background: #fee2e2; color: #dc2626; }
+    .record-item {
+      border-bottom: 1px solid #f1f5f9; padding: 12px 0;
+    }
+    .record-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .record-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px;
+      font-weight: 700; background: #eef2ff; color: #4f46e5; margin-right: 6px;
+    }
+    .badge.exam { background: #fef3c7; color: #b45309; }
+    .record-date { font-size: 12px; color: #6b7280; }
+    .record-title { font-size: 15px; font-weight: 700; margin: 2px 0; }
+    .record-memo { font-size: 13px; color: #4b5563; margin: 4px 0 6px; white-space: pre-wrap; }
+    .cheer-box {
+      background: #f8fafc; border-radius: 8px; padding: 8px 10px; font-size: 12px;
+      color: #374151; margin-top: 6px;
+    }
+    .empty { text-align: center; color: #9ca3af; font-size: 14px; padding: 20px 0; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>📚 아들 공부 & 시험 기록장</h1>
+    <div class="sync-badge"><span class="dot" id="syncDot"></span><span id="syncText">동기화됨</span></div>
+  </div>
+  <div class="role-tabs">
+    <button class="role-btn active" data-role="아들" onclick="setRole('아들')">👦 아들</button>
+    <button class="role-btn" data-role="엄마" onclick="setRole('엄마')">👩 엄마</button>
+    <button class="role-btn" data-role="아빠" onclick="setRole('아빠')">👨 아빠</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 요약 통계 -->
+  <div class="card">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-num" id="statToday">0분</div>
+        <div class="stat-label">오늘 공부</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statTotal">0시간</div>
+        <div class="stat-label">누적 공부</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="statCount">0건</div>
+        <div class="stat-label">전체 기록</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 기록 추가 -->
+  <div class="card">
+    <h2>새 기록 작성 <span style="font-size:12px;font-weight:500;color:#6b7280;" id="writerLabel">작성자: 아들</span></h2>
+    <div class="row">
+      <select id="type">
+        <option value="study">공부 기록</option>
+        <option value="exam">시험 점수</option>
+      </select>
+      <input type="date" id="date" />
+    </div>
+    <div class="row">
+      <input type="text" id="subject" placeholder="과목 (예: 수학, 영어, 국어)" />
+      <input type="number" id="value" placeholder="공부 시간(분) 또는 점수" inputmode="numeric" />
+    </div>
+    <textarea id="memo" rows="2" placeholder="오늘 배운 내용이나 메모를 적어보세요"></textarea>
+    <button class="btn" onclick="addRecord()">클라우드에 저장하기</button>
+  </div>
+
+  <!-- 기록 목록 -->
+  <div class="card">
+    <h2>
+      <span>가족 공유 기록</span>
+      <button class="btn-sm" onclick="loadFromCloud()">새로고침</button>
+    </h2>
+    <div id="list"><div class="empty">불러오는 중...</div></div>
+  </div>
+</div>
+
+<script>
+  // ▼ 사용자의 Firebase Realtime Database 주소
+  const DB_URL = "https://son-study-a836d-default-rtdb.firebaseio.com/records.json";
+
+  let currentRole = localStorage.getItem('study_role') || '아들';
+  let records = {};
+
+  function setSyncState(state, text) {
+    const dot = document.getElementById('syncDot');
+    const txt = document.getElementById('syncText');
+    dot.className = 'dot ' + (state === 'ok' ? '' : state);
+    txt.textContent = text;
+  }
+
+  function setRole(role) {
+    currentRole = role;
+    localStorage.setItem('study_role', role);
+    document.querySelectorAll('.role-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.role === role);
+    });
+    document.getElementById('writerLabel').textContent = '작성자: ' + role;
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  async function loadFromCloud() {
+    try {
+      const res = await fetch(DB_URL + '?t=' + Date.now());
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      records = data || {};
+      render();
+      setSyncState('ok', '실시간 동기화됨');
+    } catch (e) {
+      setSyncState('error', '연결 오류');
+      document.getElementById('list').innerHTML = '<div class="empty">데이터를 불러오지 못했습니다. Firebase 규칙(테스트 모드)을 확인해 주세요.</div>';
+    }
+  }
+
+  async function addRecord() {
+    const type = document.getElementById('type').value;
+    const date = document.getElementById('date').value || todayStr();
+    const subject = document.getElementById('subject').value.trim();
+    const value = Number(document.getElementById('value').value || 0);
+    const memo = document.getElementById('memo').value.trim();
+
+    if (!subject) { alert('과목을 입력해 주세요.'); return; }
+
+    setSyncState('saving', '저장 중...');
+    const item = {
+      type, date, subject, value, memo,
+      writer: currentRole,
+      createdAt: Date.now(),
+      cheers: []
+    };
+
+    try {
+      const res = await fetch(DB_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(item)
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      document.getElementById('subject').value = '';
+      document.getElementById('value').value = '';
+      document.getElementById('memo').value = '';
+      await loadFromCloud();
+    } catch (e) {
+      setSyncState('error', '저장 실패');
+      alert('저장에 실패했습니다. 인터넷 연결이나 Firebase 권한을 확인해 주세요.');
+    }
+  }
+
+  async function deleteRecord(id) {
+    if (!confirm('이 기록을 삭제할까요?')) return;
+    setSyncState('saving', '삭제 중...');
+    try {
+      const url = DB_URL.replace('records.json', 'records/' + id + '.json');
+      await fetch(url, { method: 'DELETE' });
+      await loadFromCloud();
+    } catch (e) {
+      setSyncState('error', '삭제 실패');
+    }
+  }
+
+  async function addCheer(id) {
+    const msg = prompt(currentRole + '의 응원 한마디를 남겨주세요!');
+    if (!msg || !msg.trim()) return;
+    setSyncState('saving', '응원 등록 중...');
+    const item = records[id];
+    const cheers = Array.isArray(item.cheers) ? item.cheers : [];
+    cheers.push({ writer: currentRole, text: msg.trim() });
+    try {
+      const url = DB_URL.replace('records.json', 'records/' + id + '/cheers.json');
+      await fetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cheers)
+      });
+      await loadFromCloud();
+    } catch (e) {
+      setSyncState('error', '등록 실패');
+    }
+  }
+
+  function render() {
+    const entries = Object.entries(records)
+      .map(([id, val]) => ({ id, ...val }))
+      .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+
+    const today = todayStr();
+    let todayMin = 0, totalMin = 0;
+    entries.forEach(r => {
+      if (r.type === 'study') {
+        totalMin += Number(r.value || 0);
+        if (r.date === today) todayMin += Number(r.value || 0);
+      }
+    });
+
+    document.getElementById('statToday').textContent = todayMin + '분';
+    document.getElementById('statTotal').textContent = (totalMin / 60).toFixed(1) + '시간';
+    document.getElementById('statCount').textContent = entries.length + '건';
+
+    const listEl = document.getElementById('list');
+    if (entries.length === 0) {
+      listEl.innerHTML = '<div class="empty">아직 기록이 없습니다. 첫 공부 기록을 남겨보세요!</div>';
+      return;
+    }
+
+    listEl.innerHTML = entries.map(r => {
+      const isExam = r.type === 'exam';
+      const valText = isExam ? (r.value + '점') : (r.value + '분');
+      const cheersHtml = (Array.isArray(r.cheers) && r.cheers.length > 0)
+        ? `<div class="cheer-box">${r.cheers.map(c => `<div><b>${c.writer}:</b> ${c.text}</div>`).join('')}</div>`
+        : '';
+      return `
+        <div class="record-item">
+          <div class="record-top">
+            <div>
+              <span class="badge ${isExam ? 'exam' : ''}">${isExam ? '시험' : '공부'}</span>
+              <span class="record-date">${r.date} · ${r.writer || '가족'}</span>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-sm" onclick="addCheer('${r.id}')">응원</button>
+              <button class="btn-sm btn-del" onclick="deleteRecord('${r.id}')">삭제</button>
+            </div>
+          </div>
+          <div class="record-title">${r.subject} — ${valText}</div>
+          ${r.memo ? `<div class="record-memo">${r.memo}</div>` : ''}
+          ${cheersHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('date').value = todayStr();
+  setRole(currentRole);
+  loadFromCloud();
+  // 5초마다 자동 새로고침 (가족 실시간 동기화)
+  setInterval(loadFromCloud, 5000);
+</script>
+</body>
+</html>
