@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>아들 공부 & 시험 기록장</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --primary-dark: #4338ca;
+      --emerald: #059669;
+      --emerald-light: #ecfdf5;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --sky: #0284c7;
+      --sky-light: #f0f9ff;
+      --rose: #e11d48;
+      --rose-light: #fff1f2;
+      --radius: 18px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    body.modal-open { overflow: hidden; }
+
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 92px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 12px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .sync-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .sync-status.offline { color: var(--amber); }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      display: inline-block;
+    }
+
+    .sync-status.offline .sync-dot { background: var(--amber); }
+
+    .family-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .role-segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg);
+      border-radius: 14px;
+    }
+
+    .role-btn {
+      min-height: 38px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .role-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .main-content { padding: 16px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .hero-card { border: none; color: #ffffff; padding: 18px; }
+    .hero-indigo { background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); }
+    .hero-amber { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .hero-sky { background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%); }
+
+    .hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-label { font-size: 12px; font-weight: 600; opacity: 0.9; }
+    .hero-value { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin: 2px 0; }
+    .hero-sub { font-size: 13px; opacity: 0.92; font-weight: 600; }
+
+    .btn-white {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: none;
+      background: #ffffff;
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-white.amber { color: var(--amber); }
+    .btn-white.sky { color: var(--sky); }
+
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 2px 10px;
+    }
+
+    .section-title { margin: 0; font-size: 15px; font-weight: 800; color: var(--text); }
+    .count-badge { color: var(--primary); font-weight: 800; margin-left: 4px; }
+
+    .filter-select {
+      min-height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .record-card {
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .record-card.perfect {
+      border-color: #fde047;
+      background: linear-gradient(180deg, #ffffff 0%, #fefce8 100%);
+    }
+
+    .record-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tag-indigo { background: var(--primary-light); color: var(--primary); }
+    .tag-slate { background: #f1f5f9; color: #475569; }
+    .tag-emerald { background: var(--emerald-light); color: var(--emerald); }
+    .tag-sky { background: var(--sky-light); color: var(--sky); }
+    .tag-gold { background: #fef08a; color: #854d0e; }
+
+    .record-date { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .record-main {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .record-memo { margin: 4px 0 0; font-size: 14px; color: #334155; }
+
+    .record-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .like-btn {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .like-btn.liked { border-color: #fda4af; background: var(--rose-light); color: var(--rose); }
+
+    .pay-btn {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid #fcd34d;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pay-btn.paid { border-color: #6ee7b7; background: var(--emerald-light); color: var(--emerald); }
+
+    .comments-box {
+      margin-top: 10px;
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .comment-item { font-size: 13px; margin-bottom: 6px; color: #334155; }
+    .comment-item:last-child { margin-bottom: 0; }
+    .comment-form { display: flex; gap: 6px; margin-top: 8px; }
+
+    .comment-input {
+      flex: 1;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .comment-submit {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 스스로 공부 계획표 (Self Check) Styles */
+    .goal-card {
+      background: #fffdf5;
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .goal-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #b45309;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .goal-text {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    .goal-edit-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .plan-table-card {
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .plan-table-header {
+      display: grid;
+      grid-template-columns: 52px 1fr 118px 34px;
+      background: #fef3c7;
+      border-bottom: 1px solid #fde68a;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #92400e;
+      text-align: center;
+      align-items: center;
+    }
+
+    .plan-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 118px 34px;
+      align-items: center;
+      padding: 12px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 4px;
+    }
+
+    .plan-row:last-child { border-bottom: none; }
+
+    .status-symbol-btn {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease;
+    }
+
+    .status-symbol-btn:active { transform: scale(0.92); }
+    .status-symbol-btn.done { background: #eef2ff; border-color: #c7d2fe; color: #4f46e5; }
+    .status-symbol-btn.doing { background: #fffbeb; border-color: #fde68a; color: #d97706; }
+    .status-symbol-btn.none { background: #f8fafc; border-color: #e2e8f0; color: #cbd5e1; }
+
+    .plan-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      padding: 0 6px;
+      word-break: keep-all;
+      line-height: 1.35;
+    }
+
+    .star-rating {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .star-btn {
+      border: none;
+      background: transparent;
+      padding: 2px 1px;
+      font-size: 19px;
+      line-height: 1;
+      cursor: pointer;
+      color: #cbd5e1;
+      transition: transform 0.1s ease;
+    }
+
+    .star-btn:active { transform: scale(1.2); }
+    .star-btn.filled { color: #f59e0b; }
+
+    .period-segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 12px;
+    }
+
+    .period-btn {
+      min-height: 40px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .period-btn.active { background: var(--primary); color: #ffffff; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
+    .kpi-value { font-size: 20px; font-weight: 800; color: var(--text); }
+
+    .chart-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-label { width: 68px; font-size: 12px; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 18px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4f46e5, #818cf8); min-width: 4px; }
+    .bar-fill.sky { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .bar-fill.emerald { background: linear-gradient(90deg, #059669, #34d399); }
+    .bar-val { width: 54px; text-align: right; font-size: 12px; font-weight: 800; color: var(--text); flex-shrink: 0; }
+
+    .timeline-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid #eef2f7;
+      margin-bottom: 8px;
+    }
+
+    .time-badge { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+    .badge-early { background: #fef3c7; color: #92400e; }
+    .badge-normal { background: #e0f2fe; color: #0369a1; }
+    .badge-late { background: #ffe4e6; color: #be123c; }
+
+    .empty-box {
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.98);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 48px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-btn.active { color: var(--primary); }
+    .nav-icon { font-size: 20px; line-height: 1; }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.72);
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+    .modal-overlay.center.open { align-items: center; padding: 16px; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(24px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-overlay.center .modal-sheet { border-radius: 22px; padding: 20px; }
+    .sheet-handle { width: 44px; height: 5px; border-radius: 999px; background: #cbd5e1; margin: 0 auto 14px; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .modal-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--text); }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+
+    .form-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .chip {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: #334155;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.selected { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .chip.sky.selected { background: var(--sky); border-color: var(--sky); }
+    .chip.emerald.selected { background: var(--emerald); border-color: var(--emerald); }
+
+    .calc-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .bonus-alert {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fef08a;
+      color: #854d0e;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .bonus-alert.show { display: block; }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-primary.emerald { background: var(--emerald); }
+    .btn-primary.sky { background: var(--sky); }
+
+    .toast {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      max-width: 90%;
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      white-space: nowrap;
+    }
+
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">📘</div>
+          <div>
+            <h1 class="brand-title">아들 공부 기록장</h1>
+            <div class="sync-status" id="syncStatus">
+              <span class="sync-dot"></span>
+              <span id="syncText">실시간 연동 중...</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="family-pill" onclick="openFamilyModal()">
+          <span>👨‍👩‍👦</span>
+          <span id="familyCodeText">가족 코드: myfamily</span>
+        </button>
+      </div>
+      <div class="role-segment">
+        <button type="button" class="role-btn active" data-role="아들" onclick="setRole('아들', '👦')">👦 아들</button>
+        <button type="button" class="role-btn" data-role="엄마" onclick="setRole('엄마', '👩')">👩 엄마</button>
+        <button type="button" class="role-btn" data-role="아빠" onclick="setRole('아빠', '👨')">👨 아빠</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 1. 공부기록 탭 -->
+      <section id="tab-study" class="tab-panel active">
+        <div class="card hero-card hero-indigo">
+          <div class="hero-row">
+            <div>
+              <div class="hero-label">오늘 공부한 시간</div>
+              <div class="hero-value" id="studyHeroToday">0분</div>
+              <div class="hero-sub" id="studyHeroTotal">누적 총 0분</div>
+            </div>
+            <button type="button" class="btn-white" onclick="openStudyModal()">+ 공부 추가</button>
+          </div>
+        </div>
+
+        <div class="section-bar">
+          <h2 class="section-title">공부 기록 <span class="count-badge" id="studyCount">0</span></h2>
+          <select id="studyFilter" class="filter-select" onchange="renderStudyList()">
+            <option value="ALL">전체 과목</option>
+            <option value="국어">국어</option>
+            <option value="영어">영어</option>
+            <option value="수학">수학</option>
+            <option value="과학">과학</option>
+            <option value="사회">사회</option>
+            <option value="독서">독서</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+
+        <div id="studyList"></div>
+      </section>
+
+      <!-- 2. 시험·용돈 탭 -->
+      <section id="tab-exam" class="tab-panel">
+        <div class="card hero-card hero-amber">
+          <div class="hero-row">
+            <div>
+              <div class="hero-label">지급받은 용돈 총액</div>
+              <div class="hero-value" id="examHeroPaid">0원</div>
+              <div class="hero-sub" id="examHeroSub">100점 0회 · 미지급 대기 0원</div>
+            </div>
+            <button type="button" class="btn-white amber" onclick="openExamModal()">+ 시험 추가</button>
+          </div>
+        </div>
+
+        <div class="section-bar">
+          <h2 class="section-title">시험 성적 기록 <span class="count-badge" id="examCount">0</span></h2>
+        </div>
+
+        <div id="examList"></div>
+      </section>
+
+      <!-- 3. 스스로 공부 계획표 (스스로체크) 탭 -->
+      <section id="tab-self" class="tab-panel">
+        <div class="card hero-card hero-sky">
+          <div class="hero-row">
+            <div>
+              <div class="hero-label">오늘의 스스로 체크</div>
+              <div class="hero-value" id="selfHeroDone">0 / 0</div>
+              <div class="hero-sub" id="selfHeroStars">획득한 별 ⭐ 0개</div>
+            </div>
+            <button type="button" class="btn-white sky" onclick="openSelfModal()">+ 계획 추가</button>
+          </div>
+        </div>
+
+        <div class="goal-card">
+          <div class="goal-label">
+            <span>🎯 이번 주 목표</span>
+            <button type="button" style="border:none;background:none;color:#b45309;font-weight:800;font-size:12px;cursor:pointer;" onclick="toggleGoalEdit()">수정</button>
+          </div>
+          <p class="goal-text" id="weeklyGoalDisplay">매일 수학 풀기, 책 30분 읽기</p>
+          <div class="goal-edit-row" id="goalEditBox" style="display:none;">
+            <input type="text" id="weeklyGoalInput" class="comment-input" placeholder="이번 주 목표 입력" />
+            <button type="button" class="comment-submit" style="background:#d97706;" onclick="saveWeeklyGoal()">저장</button>
+          </div>
+        </div>
+
+        <div style="font-size:12px;color:#64748b;margin:0 2px 8px;display:flex;justify-content:space-between;align-items:center;">
+          <span><b>체크</b> 칸을 눌러 <b>◯(완료) → △(노력중) → 빈칸</b>으로 바꿔보세요!</span>
+        </div>
+
+        <div class="plan-table-card">
+          <div class="plan-table-header">
+            <div>체크</div>
+            <div style="text-align:left;padding-left:6px;">오늘의 공부</div>
+            <div>별점 체크</div>
+            <div></div>
+          </div>
+          <div id="selfPlanList"></div>
+        </div>
+      </section>
+
+      <!-- 4. 통계 탭 -->
+      <section id="tab-stats" class="tab-panel">
+        <div class="period-segment">
+          <button type="button" class="period-btn" data-period="daily" onclick="setStatPeriod('daily')">일일</button>
+          <button type="button" class="period-btn active" data-period="monthly" onclick="setStatPeriod('monthly')">월별</button>
+          <button type="button" class="period-btn" data-period="yearly" onclick="setStatPeriod('yearly')">년별</button>
+        </div>
+
+        <div style="text-align:center; font-size:13px; font-weight:700; color:#475569; margin-bottom:12px;" id="statPeriodLabel"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">총 공부 시간</div>
+            <div class="kpi-value" id="kpiStudy">0분</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">시험 평균 점수</div>
+            <div class="kpi-value" id="kpiExamAvg">0점</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">적립 용돈</div>
+            <div class="kpi-value" id="kpiAllowance">0원</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">스스로 체크</div>
+            <div class="kpi-value" id="kpiSelfDone">0 / 0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="chart-title"><span id="trendChartTitle">일별 공부 시간 추이</span></h3>
+          <div id="trendChart"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="chart-title">과목별 공부 시간</h3>
+          <div id="subjectChart"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="chart-title">내 공부 시간대 로그</h3>
+          <div id="timelineLog"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="study" onclick="switchTab('study')">
+        <span class="nav-icon">📝</span>
+        <span>공부기록</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="exam" onclick="switchTab('exam')">
+        <span class="nav-icon">🏆</span>
+        <span>시험·용돈</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="self" onclick="switchTab('self')">
+        <span class="nav-icon">⭐</span>
+        <span>스스로체크</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
+        <span class="nav-icon">📊</span>
+        <span>통계</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 공부 추가 모달 -->
+  <div id="studyModal" class="modal-overlay" onclick="handleOverlayClick(event, 'studyModal')">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h3 class="modal-title">공부 기록 추가</h3>
+        <button type="button" class="close-btn" onclick="closeModal('studyModal')">✕</button>
+      </div>
+      <form id="studyForm" onsubmit="saveStudy(event)">
+        <div class="form-group">
+          <label class="form-label" for="studyDate">날짜</label>
+          <input type="date" id="studyDate" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">과목 선택</label>
+          <div class="chip-group">
+            <button type="button" class="chip" onclick="selectChip('studySubject', this, '국어')">국어</button>
+            <button type="button" class="chip" onclick="selectChip('studySubject', this, '영어')">영어</button>
+            <button type="button" class="chip selected" onclick="selectChip('studySubject', this, '수학')">수학</button>
+            <button type="button" class="chip" onclick="selectChip('studySubject', this, '과학')">과학</button>
+            <button type="button" class="chip" onclick="selectChip('studySubject', this, '사회')">사회</button>
+            <button type="button" class="chip" onclick="selectChip('studySubject', this, '독서')">독서</button>
+            <button type="button" class="chip" onclick="selectChip('studySubject', this, '기타')">기타</button>
+          </div>
+          <input type="hidden" id="studySubject" value="수학" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">공부 종류</label>
+          <div class="chip-group">
+            <button type="button" class="chip selected" onclick="selectChip('studyType', this, '영어외우기')">영어외우기</button>
+            <button type="button" class="chip" onclick="selectChip('studyType', this, '수학')">수학</button>
+            <button type="button" class="chip" onclick="selectChip('studyType', this, '구몬수학')">구몬수학</button>
+            <button type="button" class="chip" onclick="selectChip('studyType', this, '수몬과학')">수몬과학</button>
+            <button type="button" class="chip" onclick="selectChip('studyType', this, '사회')">사회</button>
+            <button type="button" class="chip" onclick="selectChip('studyType', this, '독서')">독서</button>
+            <button type="button" class="chip" onclick="selectChip('studyType', this, '기타')">기타</button>
+          </div>
+          <input type="hidden" id="studyType" value="영어외우기" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">공부 시작 & 끝난 시간</label>
+          <div class="time-grid">
+            <input type="time" id="studyStart" class="form-input" value="16:00" onchange="updateStudyDuration()" required />
+            <input type="time" id="studyEnd" class="form-input" value="16:40" onchange="updateStudyDuration()" required />
+          </div>
+          <div class="calc-box" id="studyCalcText">총 공부 시간: 40분</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="studyMemo">메모</label>
+          <input type="text" id="studyMemo" class="form-input" placeholder="예: 문제 20개 풀이 완료" />
+        </div>
+        <button type="submit" class="btn-primary">저장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 시험 추가 모달 -->
+  <div id="examModal" class="modal-overlay" onclick="handleOverlayClick(event, 'examModal')">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h3 class="modal-title">시험 성적 추가</h3>
+        <button type="button" class="close-btn" onclick="closeModal('examModal')">✕</button>
+      </div>
+      <form id="examForm" onsubmit="saveExam(event)">
+        <div class="form-group">
+          <label class="form-label" for="examDate">날짜</label>
+          <input type="date" id="examDate" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">시험 종류</label>
+          <div class="chip-group">
+            <button type="button" class="chip emerald selected" onclick="selectChip('examType', this, '학원영어일일평가')">학원영어일일평가</button>
+            <button type="button" class="chip emerald" onclick="selectChip('examType', this, '영어 레벨업')">영어 레벨업</button>
+            <button type="button" class="chip emerald" onclick="selectChip('examType', this, '학교시험')">학교시험</button>
+            <button type="button" class="chip emerald" onclick="selectChip('examType', this, '기타')">기타</button>
+          </div>
+          <input type="hidden" id="examType" value="학원영어일일평가" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">과목</label>
+          <div class="chip-group">
+            <button type="button" class="chip emerald selected" onclick="selectChip('examSubject', this, '영어')">영어</button>
+            <button type="button" class="chip emerald" onclick="selectChip('examSubject', this, '수학')">수학</button>
+            <button type="button" class="chip emerald" onclick="selectChip('examSubject', this, '과학')">과학</button>
+            <button type="button" class="chip emerald" onclick="selectChip('examSubject', this, '사회')">사회</button>
+          </div>
+          <input type="hidden" id="examSubject" value="영어" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="examScore">점수 (0~100)</label>
+          <input type="number" id="examScore" class="form-input" min="0" max="100" placeholder="예: 100" oninput="checkBonusAlert()" required />
+          <div class="bonus-alert" id="bonusAlert">🏆 100점 보너스 +2,000원 자동 적립!</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="examMemo">메모</label>
+          <input type="text" id="examMemo" class="form-input" placeholder="예: 실수 없이 다 맞음!" />
+        </div>
+        <button type="submit" class="btn-primary emerald">저장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 스스로 체크 계획 추가 모달 -->
+  <div id="selfModal" class="modal-overlay" onclick="handleOverlayClick(event, 'selfModal')">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h3 class="modal-title">오늘의 공부 계획 추가</h3>
+        <button type="button" class="close-btn" onclick="closeModal('selfModal')">✕</button>
+      </div>
+      <form id="selfForm" onsubmit="saveSelfPlan(event)">
+        <div class="form-group">
+          <label class="form-label" for="selfTitle">공부 항목</label>
+          <input type="text" id="selfTitle" class="form-input" placeholder="예: 국어 독해 20분" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">처음 체크 상태</label>
+          <div class="chip-group">
+            <button type="button" class="chip sky selected" onclick="selectChip('selfStatus', this, 'none')">빈칸 (시작 전)</button>
+            <button type="button" class="chip sky" onclick="selectChip('selfStatus', this, 'doing')">△ 노력 중</button>
+            <button type="button" class="chip sky" onclick="selectChip('selfStatus', this, 'done')">◯ 완료</button>
+          </div>
+          <input type="hidden" id="selfStatus" value="none" />
+        </div>
+        <button type="submit" class="btn-primary sky">추가하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 가족 코드 설정 모달 -->
+  <div id="familyModal" class="modal-overlay center" onclick="handleOverlayClick(event, 'familyModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">가족 공유 코드 설정</h3>
+        <button type="button" class="close-btn" onclick="closeModal('familyModal')">✕</button>
+      </div>
+      <p style="margin:0 0 14px; font-size:13px; color:#64748b; line-height:1.5;">
+        아들·엄마·아빠 스마트폰에서 <b>동일한 가족 코드</b>를 입력하면 Firebase를 통해 실시간으로 기록이 자동 연동됩니다.
+      </p>
+      <div class="form-group">
+        <input type="text" id="familyCodeInput" class="form-input" placeholder="예: myfamily" />
+      </div>
+      <button type="button" class="btn-primary" onclick="saveFamilyCode()">가족 코드 적용하기</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const DB_BASE_URL = 'https://son-study-a836d-default-rtdb.firebaseio.com';
+      const LS_KEY = 'son_study_record_rtdb_cache_v2';
+      const ROLE_KEY = 'son_study_record_role_v1';
+      const FAMILY_KEY = 'son_study_record_family_v1';
+
+      const now = new Date();
+      const todayStr = formatDate(now);
+      const curMonth = todayStr.slice(0, 7);
+      const curYear = String(now.getFullYear());
+
+      const DEFAULT_PLANS = [
+        { id: 'p1', title: '국어 독해 20분', status: 'done', stars: 3 },
+        { id: 'p2', title: '수학 연산 25분', status: 'doing', stars: 2 },
+        { id: 'p3', title: '영어 듣기 20분', status: 'done', stars: 3 },
+        { id: 'p4', title: '독서 30분', status: 'doing', stars: 2 },
+        { id: 'p5', title: '일기 쓰기', status: 'done', stars: 4 }
+      ];
+
+      let state = {
+        role: localStorage.getItem(ROLE_KEY) || '아들',
+        roleEmoji: (localStorage.getItem(ROLE_KEY) === '엄마') ? '👩' : (localStorage.getItem(ROLE_KEY) === '아빠' ? '👨' : '👦'),
+        familyCode: localStorage.getItem(FAMILY_KEY) || 'myfamily',
+        activeTab: 'study',
+        statPeriod: 'monthly',
+        studies: [],
+        exams: [],
+        weeklyGoal: '매일 수학 풀기, 책 30분 읽기',
+        selfPlans: DEFAULT_PLANS.slice()
+      };
+
+      function getDbUrl() {
+        const safeCode = encodeURIComponent(state.familyCode.trim() || 'myfamily');
+        return `${DB_BASE_URL}/families/${safeCode}.json`;
+      }
+
+      function setSyncUI(online, text) {
+        const box = document.getElementById('syncStatus');
+        const label = document.getElementById('syncText');
+        if (!box || !label) return;
+        box.classList.toggle('offline', !online);
+        label.textContent = text;
+      }
+
+      function formatDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function saveLocalCache() {
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify({
+            studies: state.studies,
+            exams: state.exams,
+            weeklyGoal: state.weeklyGoal,
+            selfPlans: state.selfPlans
+          }));
+        } catch (e) {}
+      }
+
+      function loadLocalCache() {
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          state.studies = Array.isArray(parsed.studies) ? parsed.studies : [];
+          state.exams = Array.isArray(parsed.exams) ? parsed.exams : [];
+          state.weeklyGoal = parsed.weeklyGoal || '매일 수학 풀기, 책 30분 읽기';
+          state.selfPlans = Array.isArray(parsed.selfPlans) && parsed.selfPlans.length ? parsed.selfPlans : DEFAULT_PLANS.slice();
+        } catch (e) {}
+      }
+
+      async function pullFromFirebase(showErrorToast) {
+        try {
+          const res = await fetch(getDbUrl(), { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (data && typeof data === 'object') {
+            state.studies = Array.isArray(data.studies) ? data.studies : (data.studies ? Object.values(data.studies) : []);
+            state.exams = Array.isArray(data.exams) ? data.exams : (data.exams ? Object.values(data.exams) : []);
+            if (typeof data.weeklyGoal === 'string' && data.weeklyGoal.trim()) {
+              state.weeklyGoal = data.weeklyGoal;
+            }
+            if (data.selfPlans) {
+              state.selfPlans = Array.isArray(data.selfPlans) ? data.selfPlans : Object.values(data.selfPlans);
+            }
+          } else {
+            state.studies = [];
+            state.exams = [];
+          }
+          saveLocalCache();
+          renderAll();
+          setSyncUI(true, '실시간 연동됨');
+        } catch (e) {
+          setSyncUI(false, '오프라인 (저장됨)');
+          if (showErrorToast) showToast('서버 연결을 확인해 주세요 (보안 규칙 확인 필요)');
+        }
+      }
+
+      async function pushToFirebase() {
+        saveLocalCache();
+        setSyncUI(true, '동기화 중...');
+        try {
+          const payload = {
+            studies: state.studies,
+            exams: state.exams,
+            weeklyGoal: state.weeklyGoal,
+            selfPlans: state.selfPlans,
+            updatedAt: Date.now()
+          };
+          const res = await fetch(getDbUrl(), {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          setSyncUI(true, '실시간 연동됨');
+        } catch (e) {
+          setSyncUI(false, '전송 대기 (오프라인)');
+          showToast('DB 저장 실패: 네트워크 또는 Firebase 규칙을 확인하세요');
+        }
+      }
+
+      function formatMinutes(m) {
+        const num = Number(m) || 0;
+        if (num < 60) return `${num}분`;
+        const h = Math.floor(num / 60);
+        const r = num % 60;
+        return r > 0 ? `${h}시간 ${r}분` : `${h}시간`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function calcMinutes(start, end) {
+        if (!start || !end) return 0;
+        const [sh, sm] = start.split(':').map(Number);
+        const [eh, em] = end.split(':').map(Number);
+        const diff = (eh * 60 + em) - (sh * 60 + sm);
+        return diff > 0 ? diff : 0;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      window.setRole = function (role, emoji) {
+        state.role = role;
+        state.roleEmoji = emoji;
+        localStorage.setItem(ROLE_KEY, role);
+        document.querySelectorAll('.role-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.role === role);
+        });
+        renderAll();
+        showToast(`${emoji} ${role} 역할로 전환했어요`);
+      };
+
+      window.switchTab = function (tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(`tab-${tab}`).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        if (tab === 'stats') renderStats();
+      };
+
+      window.openModal = function (id) {
+        document.getElementById(id).classList.add('open');
+        document.body.classList.add('modal-open');
+      };
+
+      window.closeModal = function (id) {
+        document.getElementById(id).classList.remove('open');
+        document.body.classList.remove('modal-open');
+      };
+
+      window.handleOverlayClick = function (e, id) {
+        if (e.target.id === id) window.closeModal(id);
+      };
+
+      window.openStudyModal = function () {
+        document.getElementById('studyDate').value = todayStr;
+        document.getElementById('studyStart').value = '16:00';
+        document.getElementById('studyEnd').value = '16:40';
+        document.getElementById('studyMemo').value = '';
+        updateStudyDuration();
+        openModal('studyModal');
+      };
+
+      window.openExamModal = function () {
+        document.getElementById('examDate').value = todayStr;
+        document.getElementById('examScore').value = '';
+        document.getElementById('examMemo').value = '';
+        document.getElementById('bonusAlert').classList.remove('show');
+        openModal('examModal');
+      };
+
+      window.openSelfModal = function () {
+        document.getElementById('selfTitle').value = '';
+        openModal('selfModal');
+      };
+
+      window.openFamilyModal = function () {
+        document.getElementById('familyCodeInput').value = state.familyCode;
+        openModal('familyModal');
+      };
+
+      window.saveFamilyCode = function () {
+        const val = document.getElementById('familyCodeInput').value.trim();
+        if (!val) return showToast('가족 코드를 입력해 주세요');
+        state.familyCode = val;
+        localStorage.setItem(FAMILY_KEY, val);
+        document.getElementById('familyCodeText').textContent = `가족 코드: ${val}`;
+        closeModal('familyModal');
+        pullFromFirebase(true);
+        showToast(`가족 코드 '${val}'(으)로 연결했어요`);
+      };
+
+      window.selectChip = function (inputId, btn, val) {
+        document.getElementById(inputId).value = val;
+        btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+        btn.classList.add('selected');
+      };
+
+      window.updateStudyDuration = function () {
+        const s = document.getElementById('studyStart').value;
+        const e = document.getElementById('studyEnd').value;
+        const mins = calcMinutes(s, e);
+        document.getElementById('studyCalcText').textContent =
+          mins > 0 ? `총 공부 시간: ${formatMinutes(mins)} (${mins}분)` : '끝난 시간을 시작 시간보다 늦게 설정해 주세요';
+      };
+
+      window.checkBonusAlert = function () {
+        const val = Number(document.getElementById('examScore').value);
+        document.getElementById('bonusAlert').classList.toggle('show', val === 100);
+      };
+
+      // 스스로 체크 기능
+      window.toggleGoalEdit = function () {
+        const box = document.getElementById('goalEditBox');
+        const show = box.style.display === 'none';
+        box.style.display = show ? 'flex' : 'none';
+        if (show) {
+          document.getElementById('weeklyGoalInput').value = state.weeklyGoal;
+          document.getElementById('weeklyGoalInput').focus();
+        }
+      };
+
+      window.saveWeeklyGoal = function () {
+        const val = document.getElementById('weeklyGoalInput').value.trim();
+        if (!val) return showToast('목표를 입력해 주세요');
+        state.weeklyGoal = val;
+        document.getElementById('goalEditBox').style.display = 'none';
+        renderSelfList();
+        pushToFirebase();
+        showToast('이번 주 목표를 저장했어요! 🎯');
+      };
+
+      window.saveSelfPlan = function (e) {
+        e.preventDefault();
+        const title = document.getElementById('selfTitle').value.trim();
+        if (!title) return;
+        const status = document.getElementById('selfStatus').value || 'none';
+        state.selfPlans.push({
+          id: 'p_' + Date.now(),
+          title,
+          status,
+          stars: 0
+        });
+        renderSelfList();
+        pushToFirebase();
+        closeModal('selfModal');
+        showToast('공부 계획을 추가했어요! ⭐');
+      };
+
+      window.cyclePlanStatus = function (id) {
+        const item = state.selfPlans.find(x => x.id === id);
+        if (!item) return;
+        if (item.status === 'none') item.status = 'done';
+        else if (item.status === 'done') item.status = 'doing';
+        else item.status = 'none';
+        renderSelfList();
+        pushToFirebase();
+      };
+
+      window.setPlanStars = function (id, count) {
+        const item = state.selfPlans.find(x => x.id === id);
+        if (!item) return;
+        item.stars = (item.stars === count) ? 0 : count;
+        renderSelfList();
+        pushToFirebase();
+      };
+
+      window.deletePlan = function (id) {
+        state.selfPlans = state.selfPlans.filter(x => x.id !== id);
+        renderSelfList();
+        pushToFirebase();
+        showToast('계획을 삭제했어요');
+      };
+
+      // 공부·시험 저장
+      window.saveStudy = function (e) {
+        e.preventDefault();
+        const startTime = document.getElementById('studyStart').value;
+        const endTime = document.getElementById('studyEnd').value;
+        const minutes = calcMinutes(startTime, endTime);
+        if (minutes <= 0) return showToast('공부 시간을 올바르게 선택해 주세요');
+
+        state.studies.unshift({
+          id: 's_' + Date.now(),
+          date: document.getElementById('studyDate').value,
+          subject: document.getElementById('studySubject').value,
+          type: document.getElementById('studyType').value,
+          startTime,
+          endTime,
+          minutes,
+          memo: document.getElementById('studyMemo').value.trim(),
+          likes: [],
+          comments: []
+        });
+        renderAll();
+        pushToFirebase();
+        closeModal('studyModal');
+        showToast('공부 기록을 저장했어요! 👏');
+      };
+
+      window.saveExam = function (e) {
+        e.preventDefault();
+        const score = Math.min(100, Math.max(0, Number(document.getElementById('examScore').value) || 0));
+        state.exams.unshift({
+          id: 'e_' + Date.now(),
+          date: document.getElementById('examDate').value,
+          type: document.getElementById('examType').value,
+          subject: document.getElementById('examSubject').value,
+          score,
+          memo: document.getElementById('examMemo').value.trim(),
+          allowancePaid: false,
+          likes: []
+        });
+        renderAll();
+        pushToFirebase();
+        closeModal('examModal');
+        showToast(score === 100 ? '🏆 100점 축하해요! 용돈 2,000원 적립!' : '시험 성적을 저장했어요');
+      };
+
+      window.deleteItem = function (kind, id) {
+        if (kind === 'study') state.studies = state.studies.filter(x => x.id !== id);
+        if (kind === 'exam') state.exams = state.exams.filter(x => x.id !== id);
+        renderAll();
+        pushToFirebase();
+        showToast('기록을 삭제했어요');
+      };
+
+      window.toggleLike = function (kind, id) {
+        const list = kind === 'study' ? state.studies : state.exams;
+        const item = list.find(x => x.id === id);
+        if (!item) return;
+        const likes = Array.isArray(item.likes) ? item.likes : [];
+        const idx = likes.indexOf(state.role);
+        if (idx > -1) likes.splice(idx, 1);
+        else likes.push(state.role);
+        item.likes = likes;
+        renderAll();
+        pushToFirebase();
+      };
+
+      window.togglePaid = function (id) {
+        const item = state.exams.find(x => x.id === id);
+        if (!item) return;
+        item.allowancePaid = !item.allowancePaid;
+        renderAll();
+        pushToFirebase();
+        showToast(item.allowancePaid ? '✅ 용돈 2,000원 지급 완료!' : '⏳ 지급 대기로 변경했어요');
+      };
+
+      window.addComment = function (e, id) {
+        e.preventDefault();
+        const inp = e.target.querySelector('input');
+        const text = inp.value.trim();
+        if (!text) return;
+        const item = state.studies.find(x => x.id === id);
+        if (!item) return;
+        if (!Array.isArray(item.comments)) item.comments = [];
+        item.comments.push({
+          author: state.role,
+          emoji: state.roleEmoji,
+          text,
+          time: todayStr.slice(5)
+        });
+        renderStudyList();
+        pushToFirebase();
+        showToast('응원 댓글을 등록했어요 💬');
+      };
+
+      window.renderStudyList = function () {
+        const todayMins = state.studies.filter(s => s.date === todayStr).reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+        const totalMins = state.studies.reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+        document.getElementById('studyHeroToday').textContent = formatMinutes(todayMins);
+        document.getElementById('studyHeroTotal').textContent = `누적 총 ${formatMinutes(totalMins)}`;
+
+        const filter = document.getElementById('studyFilter').value;
+        const rows = filter === 'ALL' ? state.studies : state.studies.filter(s => s.subject === filter);
+        document.getElementById('studyCount').textContent = rows.length;
+
+        const container = document.getElementById('studyList');
+        if (rows.length === 0) {
+          container.innerHTML = `<div class="empty-box">아직 공부 기록이 없어요.<br>위 <b>+ 공부 추가</b> 버튼을 눌러 기록해 보세요!</div>`;
+          return;
+        }
+
+        container.innerHTML = rows.map(item => {
+          const likes = Array.isArray(item.likes) ? item.likes : [];
+          const liked = likes.includes(state.role);
+          const comments = Array.isArray(item.comments) ? item.comments : [];
+          return `
+            <div class="record-card">
+              <div class="record-top">
+                <div class="tag-row">
+                  <span class="tag tag-indigo">${escapeHtml(item.subject)}</span>
+                  <span class="tag tag-slate">${escapeHtml(item.type)}</span>
+                  <span class="record-date">${escapeHtml(item.date)}</span>
+                </div>
+                <button type="button" class="icon-btn" onclick="deleteItem('study', '${item.id}')" title="삭제">🗑</button>
+              </div>
+              <div class="record-main">
+                <span>⏱ ${escapeHtml(item.startTime)}~${escapeHtml(item.endTime)}</span>
+                <span class="tag tag-indigo">${item.minutes}분</span>
+              </div>
+              ${item.memo ? `<p class="record-memo">${escapeHtml(item.memo)}</p>` : ''}
+              <div class="record-actions">
+                <button type="button" class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('study', '${item.id}')">
+                  ❤️ 칭찬 ${likes.length}
+                </button>
+                <span style="font-size:12px; color:#64748b;">${likes.length ? likes.join(', ') + '님 칭찬' : ''}</span>
+              </div>
+              <div class="comments-box">
+                ${comments.map(c => `
+                  <div class="comment-item"><strong>${c.emoji || '💬'} ${escapeHtml(c.author)}:</strong> ${escapeHtml(c.text)}</div>
+                `).join('')}
+                <form class="comment-form" onsubmit="addComment(event, '${item.id}')">
+                  <input type="text" class="comment-input" placeholder="${state.role}(으)로 응원 댓글..." />
+                  <button type="submit" class="comment-submit">등록</button>
+                </form>
+              </div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      function renderExamList() {
+        const perfect = state.exams.filter(e => Number(e.score) === 100);
+        const paidCount = perfect.filter(e => e.allowancePaid).length;
+        const pendingCount = perfect.length - paidCount;
+
+        document.getElementById('examHeroPaid').textContent = `${(paidCount * 2000).toLocaleString()}원`;
+        document.getElementById('examHeroSub').textContent = `100점 ${perfect.length}회 · 미지급 대기 ${(pendingCount * 2000).toLocaleString()}원`;
+        document.getElementById('examCount').textContent = state.exams.length;
+
+        const container = document.getElementById('examList');
+        if (state.exams.length === 0) {
+          container.innerHTML = `<div class="empty-box">아직 시험 기록이 없어요.<br>100점을 기록하면 <b>+2,000원</b>이 자동 적립됩니다!</div>`;
+          return;
+        }
+
+        container.innerHTML = state.exams.map(item => {
+          const isPerfect = Number(item.score) === 100;
+          const likes = Array.isArray(item.likes) ? item.likes : [];
+          const liked = likes.includes(state.role);
+          return `
+            <div class="record-card ${isPerfect ? 'perfect' : ''}">
+              <div class="record-top">
+                <div class="tag-row">
+                  <span class="tag tag-emerald">${escapeHtml(item.subject)}</span>
+                  <span class="tag tag-slate">${escapeHtml(item.type)}</span>
+                  ${isPerfect ? `<span class="tag tag-gold">🏆 보너스 +2,000원</span>` : ''}
+                  <span class="record-date">${escapeHtml(item.date)}</span>
+                </div>
+                <button type="button" class="icon-btn" onclick="deleteItem('exam', '${item.id}')" title="삭제">🗑</button>
+              </div>
+              <div class="record-main">${item.score}점</div>
+              ${item.memo ? `<p class="record-memo">${escapeHtml(item.memo)}</p>` : ''}
+              <div class="record-actions">
+                <button type="button" class="like-btn ${liked ? 'liked' : ''}" onclick="toggleLike('exam', '${item.id}')">
+                  ❤️ 칭찬 ${likes.length}
+                </button>
+                ${isPerfect ? `
+                  <button type="button" class="pay-btn ${item.allowancePaid ? 'paid' : ''}" onclick="togglePaid('${item.id}')">
+                    ${item.allowancePaid ? '✅ 지급 완료' : '⏳ 지급 대기'}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      window.renderSelfList = function () {
+        document.getElementById('weeklyGoalDisplay').textContent = state.weeklyGoal || '이번 주 목표를 설정해 보세요';
+        const plans = state.selfPlans || [];
+        const doneCount = plans.filter(p => p.status === 'done').length;
+        const totalStars = plans.reduce((a, b) => a + (Number(b.stars) || 0), 0);
+
+        document.getElementById('selfHeroDone').textContent = `${doneCount} / ${plans.length}`;
+        document.getElementById('selfHeroStars').textContent = `획득한 별 ⭐ ${totalStars}개`;
+
+        const container = document.getElementById('selfPlanList');
+        if (!plans.length) {
+          container.innerHTML = `<div style="padding:24px;text-align:center;color:#94a3b8;font-size:14px;">아직 계획이 없어요.<br>위 <b>+ 계획 추가</b>를 눌러 만들어 보세요!</div>`;
+          return;
+        }
+
+        container.innerHTML = plans.map(item => {
+          const symbol = item.status === 'done' ? '◯' : (item.status === 'doing' ? '△' : '');
+          const sClass = item.status === 'done' ? 'done' : (item.status === 'doing' ? 'doing' : 'none');
+          const stars = Number(item.stars) || 0;
+          const starBtns = [1, 2, 3, 4, 5].map(n => `
+            <button type="button" class="star-btn ${n <= stars ? 'filled' : ''}" onclick="setPlanStars('${item.id}', ${n})" aria-label="별 ${n}개">★</button>
+          `).join('');
+
+          return `
+            <div class="plan-row">
+              <button type="button" class="status-symbol-btn ${sClass}" onclick="cyclePlanStatus('${item.id}')" title="상태 변경">${symbol}</button>
+              <div class="plan-title">${escapeHtml(item.title)}</div>
+              <div class="star-rating">${starBtns}</div>
+              <button type="button" class="icon-btn" style="width:30px;height:30px;font-size:13px;" onclick="deletePlan('${item.id}')" title="삭제">🗑</button>
+            </div>
+          `;
+        }).join('');
+      };
+
+      window.setStatPeriod = function (period) {
+        state.statPeriod = period;
+        document.querySelectorAll('.period-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.period === period);
+        });
+        renderStats();
+      };
+
+      function renderBars(containerId, entries, colorClass, unit) {
+        const el = document.getElementById(containerId);
+        if (!entries.length) {
+          el.innerHTML = `<div style="font-size:13px; color:#94a3b8; text-align:center; padding:12px 0;">표시할 기록이 없습니다.</div>`;
+          return;
+        }
+        const max = Math.max(...entries.map(x => x[1]), 1);
+        el.innerHTML = entries.map(([label, val]) => {
+          const pct = Math.max(4, Math.round((val / max) * 100));
+          return `
+            <div class="bar-row">
+              <div class="bar-label">${escapeHtml(label)}</div>
+              <div class="bar-track"><div class="bar-fill ${colorClass || ''}" style="width:${pct}%"></div></div>
+              <div class="bar-val">${val}${unit}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderStats() {
+        const p = state.statPeriod;
+        let match = () => true;
+        let labelText = '';
+        let trendTitle = '';
+
+        if (p === 'daily') {
+          match = d => d === todayStr;
+          labelText = `기준일: ${todayStr}`;
+          trendTitle = '오늘 공부 기록별 시간';
+        } else if (p === 'monthly') {
+          match = d => (d || '').startsWith(curMonth);
+          labelText = `기준월: ${curMonth}`;
+          trendTitle = '일별 공부 시간 추이';
+        } else {
+          match = d => (d || '').startsWith(curYear);
+          labelText = `기준연도: ${curYear}년`;
+          trendTitle = '월별 공부 시간 추이';
+        }
+
+        document.getElementById('statPeriodLabel').textContent = labelText;
+        document.getElementById('trendChartTitle').textContent = trendTitle;
+
+        const fStudy = state.studies.filter(x => match(x.date));
+        const fExam = state.exams.filter(x => match(x.date));
+
+        const totalStudy = fStudy.reduce((a, b) => a + (Number(b.minutes) || 0), 0);
+        const avgExam = fExam.length ? Math.round((fExam.reduce((a, b) => a + (Number(b.score) || 0), 0) / fExam.length) * 10) / 10 : 0;
+        const allowance = fExam.filter(e => Number(e.score) === 100).length * 2000;
+        const plans = state.selfPlans || [];
+        const doneCount = plans.filter(x => x.status === 'done').length;
+
+        document.getElementById('kpiStudy').textContent = formatMinutes(totalStudy);
+        document.getElementById('kpiExamAvg').textContent = `${avgExam}점`;
+        document.getElementById('kpiAllowance').textContent = `${allowance.toLocaleString()}원`;
+        document.getElementById('kpiSelfDone').textContent = `${doneCount} / ${plans.length}`;
+
+        let trendEntries = [];
+        if (p === 'daily') {
+          trendEntries = fStudy.map(s => [`${s.subject}`, Number(s.minutes) || 0]);
+        } else if (p === 'monthly') {
+          const dayMap = {};
+          fStudy.forEach(s => {
+            const key = (s.date || '').slice(5).replace('-', '/');
+            dayMap[key] = (dayMap[key] || 0) + (Number(s.minutes) || 0);
+          });
+          trendEntries = Object.entries(dayMap).sort((a, b) => a[0].localeCompare(b[0]));
+        } else {
+          const monthMap = {};
+          fStudy.forEach(s => {
+            const m = Number((s.date || '').slice(5, 7));
+            if (m) monthMap[`${m}월`] = (monthMap[`${m}월`] || 0) + (Number(s.minutes) || 0);
+          });
+          trendEntries = Object.entries(monthMap).sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10));
+        }
+        renderBars('trendChart', trendEntries, '', '분');
+
+        const subjMap = {};
+        fStudy.forEach(s => {
+          subjMap[s.subject] = (subjMap[s.subject] || 0) + (Number(s.minutes) || 0);
+        });
+        renderBars('subjectChart', Object.entries(subjMap), 'emerald', '분');
+
+        const logEl = document.getElementById('timelineLog');
+        if (!fStudy.length) {
+          logEl.innerHTML = `<div style="font-size:13px; color:#94a3b8; text-align:center; padding:12px 0;">공부 시간대 로그가 없습니다.</div>`;
+          return;
+        }
+        logEl.innerHTML = fStudy.map(s => {
+          const hour = Number((s.startTime || '18:00').split(':')[0]);
+          let badge = `<span class="time-badge badge-normal">⏱ 보통</span>`;
+          if (hour < 19) badge = `<span class="time-badge badge-early">☀️ 일찍</span>`;
+          else if (hour >= 21) badge = `<span class="time-badge badge-late">🌙 늦음</span>`;
+
+          return `
+            <div class="timeline-item">
+              <div>
+                <div style="font-size:14px; font-weight:800;">${escapeHtml(s.startTime)} ~ ${escapeHtml(s.endTime)} <span style="color:#4f46e5;">(${s.minutes}분)</span></div>
+                <div style="font-size:12px; color:#64748b;">${escapeHtml(s.date)} · ${escapeHtml(s.subject)} (${escapeHtml(s.type)})</div>
+              </div>
+              ${badge}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        document.getElementById('familyCodeText').textContent = `가족 코드: ${state.familyCode}`;
+        document.querySelectorAll('.role-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.role === state.role);
+        });
+        renderStudyList();
+        renderExamList();
+        renderSelfList();
+        if (state.activeTab === 'stats') renderStats();
+      }
+
+      loadLocalCache();
+      renderAll();
+      pullFromFirebase(true);
+      setInterval(() => pullFromFirebase(false), 4000);
+    })();
+  </script>
+</body>
+</html>
