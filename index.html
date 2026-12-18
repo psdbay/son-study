@@ -1,0 +1,2542 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>아들 공부계획장 v4</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-light: #eef2ff;
+      --emerald: #059669;
+      --emerald-light: #ecfdf5;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --sky: #0284c7;
+      --sky-light: #f0f9ff;
+      --rose: #e11d48;
+      --rose-light: #fff1f2;
+      --purple: #7c3aed;
+      --purple-light: #f5f3ff;
+      --radius: 18px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    body.modal-open { overflow: hidden; }
+
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 92px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 12px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .sync-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+
+    .sync-status.offline { color: var(--amber); }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      display: inline-block;
+    }
+
+    .sync-status.offline .sync-dot { background: var(--amber); }
+
+    .family-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .role-segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg);
+      border-radius: 14px;
+    }
+
+    .role-btn {
+      min-height: 38px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .role-btn.active {
+      background: var(--surface);
+      color: var(--sky);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .main-content { padding: 16px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .hero-card { border: none; color: #ffffff; padding: 18px; }
+    .hero-amber { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .hero-sky { background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%); }
+    .hero-purple { background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); }
+
+    .hero-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-label { font-size: 12px; font-weight: 600; opacity: 0.92; }
+    .hero-value { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin: 2px 0; }
+    .hero-sub { font-size: 13px; opacity: 0.94; font-weight: 600; }
+
+    .btn-white {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: none;
+      background: #ffffff;
+      color: var(--sky);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-white.amber { color: var(--amber); }
+
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 2px 10px;
+    }
+
+    .section-title { margin: 0; font-size: 15px; font-weight: 800; color: var(--text); }
+    .count-badge { color: var(--sky); font-weight: 800; margin-left: 4px; }
+
+    .record-card {
+      background: var(--surface);
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .record-card.perfect {
+      border-color: #fde047;
+      background: linear-gradient(180deg, #ffffff 0%, #fefce8 100%);
+    }
+
+    .record-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tag-slate { background: #f1f5f9; color: #475569; }
+    .tag-emerald { background: var(--emerald-light); color: var(--emerald); }
+    .tag-sky { background: var(--sky-light); color: var(--sky); }
+    .tag-gold { background: #fef08a; color: #854d0e; }
+    .tag-rose { background: var(--rose-light); color: var(--rose); }
+    .tag-purple { background: var(--purple-light); color: var(--purple); }
+
+    .record-date { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .record-main {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .record-memo { margin: 4px 0 0; font-size: 14px; color: #334155; }
+
+    .record-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .like-btn {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .like-btn.liked { border-color: #fda4af; background: var(--rose-light); color: var(--rose); }
+
+    .pay-btn {
+      min-height: 34px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid #fcd34d;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pay-btn.paid { border-color: #6ee7b7; background: var(--emerald-light); color: var(--emerald); }
+
+    /* 공부계획 Styles */
+    .goal-card {
+      background: #fffdf5;
+      border: 2px solid #fde68a;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .goal-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #b45309;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .goal-text {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1e293b;
+      margin: 0;
+    }
+
+    .goal-edit-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .plan-table-card {
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .plan-table-header {
+      display: grid;
+      grid-template-columns: 50px 1fr 118px 34px;
+      background: #fef3c7;
+      border-bottom: 1px solid #fde68a;
+      padding: 10px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #92400e;
+      text-align: center;
+      align-items: center;
+    }
+
+    .plan-row {
+      display: grid;
+      grid-template-columns: 50px 1fr 118px 34px;
+      align-items: center;
+      padding: 12px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      gap: 4px;
+    }
+
+    .plan-row:last-child { border-bottom: none; }
+
+    .status-symbol-btn {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease;
+    }
+
+    .status-symbol-btn:active { transform: scale(0.92); }
+    .status-symbol-btn.done { background: #fef9c3; border-color: #facc15; color: #eab308; }
+    .status-symbol-btn.fail { background: #ecfdf5; border-color: #6ee7b7; color: #059669; }
+    .status-symbol-btn.none { background: #f8fafc; border-color: #cbd5e1; color: transparent; }
+
+    .mood-card {
+      background: #f0f9ff;
+      border: 2px solid #bae6fd;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .mood-emoji-row {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0 10px;
+      flex-wrap: wrap;
+    }
+    .mood-btn {
+      flex: 1;
+      min-width: 44px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .mood-btn.selected {
+      border-color: #0284c7;
+      background: #e0f2fe;
+      transform: scale(1.08);
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.2);
+    }
+    .coupon-box {
+      background: linear-gradient(135deg, #fefce8 0%, #fef9c3 100%);
+      border: 2px dashed #eab308;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .coupon-info { font-size: 13px; font-weight: 800; color: #854d0e; }
+    .coupon-sub { font-size: 11px; font-weight: 600; color: #a16207; margin-top: 2px; }
+    .coupon-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .coupon-badge {
+      background: #eab308;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .coupon-use-btn {
+      background: #ffffff;
+      color: #854d0e;
+      border: 1.5px solid #eab308;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .coupon-use-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .plan-title-wrap { padding: 0 6px; min-width: 0; }
+    .plan-title { font-size: 14px; font-weight: 700; color: var(--text); word-break: keep-all; line-height: 1.3; }
+    .plan-sub-time { font-size: 11px; font-weight: 600; color: #64748b; margin-top: 2px; }
+
+    .exec-time-btn {
+      width: 100%;
+      min-height: 36px;
+      padding: 4px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .exec-time-btn.filled { background: var(--sky-light); border-color: #bae6fd; color: var(--sky); }
+
+    /* 주간 수행 결과 미니 카드 */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .week-day-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 2px;
+      text-align: center;
+    }
+
+    .week-day-box { cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease; }
+    .week-day-box:active { transform: scale(0.95); }
+    .week-day-box.today { border-color: var(--sky); background: var(--sky-light); }
+    .week-day-box.selected { border-color: var(--primary); background: var(--primary-light); box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18); }
+
+    .week-search-panel {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .week-search-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .week-filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      min-height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: var(--sky);
+      border-color: var(--sky);
+      color: #ffffff;
+    }
+    .week-day-name { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .week-day-num { font-size: 12px; font-weight: 800; color: var(--text); margin: 2px 0; }
+    .week-day-stat { font-size: 11px; font-weight: 800; color: var(--sky); }
+    .week-day-fail { font-size: 10px; font-weight: 700; color: var(--rose); }
+
+    /* 용돈 성취감 게이지 */
+    .level-card {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #fcd34d;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .level-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .level-badge {
+      font-size: 14px;
+      font-weight: 800;
+      color: #92400e;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .level-progress-track {
+      width: 100%;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #fde68a;
+    }
+
+    .level-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24, #7c3aed);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .level-msg {
+      font-size: 12px;
+      font-weight: 700;
+      color: #78350f;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .allowance-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .allowance-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .allowance-box.exam { border-top: 4px solid #f59e0b; }
+    .allowance-box.star { border-top: 4px solid #7c3aed; }
+
+    .comment-input {
+      flex: 1;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .comment-submit {
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--sky);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 통계 */
+    .period-segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+      margin-bottom: 12px;
+    }
+
+    .period-btn {
+      min-height: 40px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .period-btn.active { background: var(--sky); color: #ffffff; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 700; margin-bottom: 4px; }
+    .kpi-value { font-size: 20px; font-weight: 800; color: var(--text); }
+
+    .chart-title { margin: 0 0 12px; font-size: 15px; font-weight: 800; color: var(--text); }
+
+    .bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-label { width: 88px; font-size: 12px; font-weight: 700; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 18px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0284c7, #38bdf8); min-width: 4px; }
+    .bar-fill.emerald { background: linear-gradient(90deg, #059669, #34d399); }
+    .bar-val { width: 58px; text-align: right; font-size: 12px; font-weight: 800; color: var(--text); flex-shrink: 0; }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid #eef2f7;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .detail-row.editable {
+      cursor: pointer;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .detail-row.editable:active {
+      background: var(--sky-light);
+      border-color: #7dd3fc;
+    }
+
+    .empty-box {
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* 하단 탭 4개 */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.98);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-height: 48px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .nav-btn.active { color: var(--sky); }
+    .nav-btn[data-tab="allowance"].active { color: var(--purple); }
+    .nav-icon { font-size: 20px; line-height: 1; }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.72);
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+    .modal-overlay.center.open { align-items: center; padding: 16px; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(24px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-overlay.center .modal-sheet { border-radius: 22px; padding: 20px; }
+    .sheet-handle { width: 44px; height: 5px; border-radius: 999px; background: #cbd5e1; margin: 0 auto 14px; }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .modal-title { margin: 0; font-size: 18px; font-weight: 800; color: var(--text); }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-label { display: block; font-size: 13px; font-weight: 700; color: #334155; margin-bottom: 6px; }
+
+    .form-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .chip {
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: #334155;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.emerald.selected { background: var(--emerald); border-color: var(--emerald); color: #ffffff; }
+
+    .bonus-alert {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #fef08a;
+      color: #854d0e;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .bonus-alert.show { display: block; }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: 14px;
+      background: var(--sky);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-primary.emerald { background: var(--emerald); }
+
+    .toast {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      max-width: 90%;
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      white-space: nowrap;
+    }
+
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon">📘</div>
+          <div>
+            <h1 class="brand-title">아들 공부계획장</h1>
+            <div class="sync-status" id="syncStatus">
+              <span class="sync-dot"></span>
+              <span id="syncText">실시간 연동 중...</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="family-pill" onclick="openFamilyModal()">
+          <span>👨‍👩‍👦</span>
+          <span id="familyCodeText">가족 코드: myfamily</span>
+        </button>
+      </div>
+      <div class="role-segment">
+        <button type="button" class="role-btn active" data-role="아들" onclick="setRole('아들', '👦')">👦 아들</button>
+        <button type="button" class="role-btn" data-role="엄마" onclick="setRole('엄마', '👩')">👩 엄마</button>
+        <button type="button" class="role-btn" data-role="아빠" onclick="setRole('아빠', '👨')">👨 아빠</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- 1. 공부계획 탭 -->
+      <section id="tab-plan" class="tab-panel active">
+        <div class="card hero-card hero-sky">
+          <div class="hero-row">
+            <div>
+              <div class="hero-label" id="planHeroDate">오늘의 공부계획</div>
+              <div class="hero-value" id="planHeroDone">0 / 0</div>
+              <div class="hero-sub" id="planHeroSub">완료 ⭐ 0 · 다음엔 잘할께요 🌱 0</div>
+            </div>
+            <button type="button" class="btn-white" onclick="openPlanModal()">+ 계획 추가</button>
+          </div>
+        </div>
+
+        <div class="goal-card">
+          <div class="goal-label">
+            <span>🎯 이번 주 목표</span>
+            <button type="button" style="border:none;background:none;color:#b45309;font-weight:800;font-size:12px;cursor:pointer;" onclick="toggleGoalEdit()">수정</button>
+          </div>
+          <p class="goal-text" id="weeklyGoalDisplay">매일 수학 풀기, 책 30분 읽기</p>
+          <div class="goal-edit-row" id="goalEditBox" style="display:none;">
+            <input type="text" id="weeklyGoalInput" class="comment-input" placeholder="이번 주 목표 입력" />
+            <button type="button" class="comment-submit" style="background:#d97706;" onclick="saveWeeklyGoal()">저장</button>
+          </div>
+        </div>
+
+        <div class="mood-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-size:12px;font-weight:800;color:#0369a1;">😊 오늘의 기분 & 한 줄 다짐</span>
+            <span style="font-size:11px;font-weight:700;color:#0284c7;" id="moodDateLabel">오늘</span>
+          </div>
+          <div class="mood-emoji-row" id="moodEmojiRow">
+            <button type="button" class="mood-btn" data-mood="😄" onclick="selectMood('😄')" title="최고예요">😄</button>
+            <button type="button" class="mood-btn" data-mood="😊" onclick="selectMood('😊')" title="좋아요">😊</button>
+            <button type="button" class="mood-btn" data-mood="😐" onclick="selectMood('😐')" title="보통이에요">😐</button>
+            <button type="button" class="mood-btn" data-mood="😪" onclick="selectMood('😪')" title="졸려요">😪</button>
+            <button type="button" class="mood-btn" data-mood="🔥" onclick="selectMood('🔥')" title="열정 넘쳐요">🔥</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="dailyPromiseInput" class="comment-input" placeholder="예: 오늘은 딴짓 안 하고 집중하기!" />
+            <button type="button" class="comment-submit" onclick="saveDailyPromise()">저장</button>
+          </div>
+        </div>
+
+        <div style="font-size:12px;color:#64748b;margin:0 2px 8px;">
+          <b>체크</b> 칸을 눌러 <b>빈칸 → ⭐(완료) → 🌱(다음엔 잘할께요)</b>로 바꿔보세요! 선택한 날짜의 계획만 표시돼요.
+        </div>
+
+        <div class="plan-table-card">
+          <div class="plan-table-header">
+            <div>체크</div>
+            <div style="text-align:left;padding-left:6px;">오늘의 공부 · 계획시간</div>
+            <div>실행 시작~끝</div>
+            <div></div>
+          </div>
+          <div id="planList"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <h3 class="chart-title" style="margin:0;">📅 주간 수행 결과</h3>
+            <span style="font-size:12px;font-weight:700;color:#0284c7;" id="weekRangeText"></span>
+          </div>
+          <div style="font-size:12px;color:#64748b;margin-top:4px;">요일을 클릭하면 해당 날짜의 수행 기록을 바로 조회·검색할 수 있어요.</div>
+          <div class="week-grid" id="weekSummaryGrid"></div>
+
+          <div class="week-search-panel" id="weekSearchPanel">
+            <div class="week-search-bar">
+              <input type="date" id="weekDateSearchInput" class="comment-input" style="max-width:148px;padding:0 8px;" onchange="searchByDate(this.value)" title="날짜 검색" />
+              <input type="text" id="weekSearchInput" class="comment-input" placeholder="과목·항목 검색 (예: 수학, 독서)" oninput="renderWeekSearchResults()" />
+              <button type="button" class="icon-btn" onclick="clearWeekSearch()" title="검색 초기화">✕</button>
+            </div>
+            <div class="week-filter-row">
+              <button type="button" class="filter-chip active" data-wfilter="all" onclick="setWeekFilter('all')">전체</button>
+              <button type="button" class="filter-chip" data-wfilter="done" onclick="setWeekFilter('done')">⭐ 완료</button>
+              <button type="button" class="filter-chip" data-wfilter="fail" onclick="setWeekFilter('fail')">🌱 다음엔 잘할께요</button>
+              <button type="button" class="filter-chip" data-wfilter="none" onclick="setWeekFilter('none')">빈칸</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span style="font-size:12px;font-weight:800;color:#0f172a;" id="selectedWeekDayLabel">선택된 날짜 조회</span>
+              <button type="button" style="border:none;background:none;color:#0284c7;font-size:12px;font-weight:800;cursor:pointer;" onclick="goToTodayPlan()">오늘로</button>
+            </div>
+            <div id="weekSearchResults"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 시험 탭 -->
+      <section id="tab-exam" class="tab-panel">
+        <div class="card hero-card hero-amber">
+          <div class="hero-row">
+            <div>
+              <div class="hero-label">시험 100점 보너스 용돈</div>
+              <div class="hero-value" id="examHeroPaid">0원</div>
+              <div class="hero-sub" id="examHeroSub">총 0회 · 100점 0회 · 대기 0원</div>
+            </div>
+            <button type="button" class="btn-white amber" onclick="openExamModal()">+ 시험 추가</button>
+          </div>
+        </div>
+
+        <div class="section-bar">
+          <h2 class="section-title">시험 성적 기록 <span class="count-badge" id="examCount">0</span></h2>
+        </div>
+
+        <div id="examList"></div>
+      </section>
+
+      <!-- 3. 용돈 탭 (신규) -->
+      <section id="tab-allowance" class="tab-panel">
+        <div class="card hero-card hero-purple">
+          <div class="hero-row">
+            <div>
+              <div class="hero-label">모은 용돈 총액 (시험 + 별점)</div>
+              <div class="hero-value" id="allowTotalEarned">0원</div>
+              <div class="hero-sub" id="allowTotalSub">지급 완료 0원 · 지급 대기 0원</div>
+            </div>
+            <div style="font-size:40px;line-height:1;">🐷</div>
+          </div>
+        </div>
+
+        <div class="level-card">
+          <div class="level-top">
+            <div class="level-badge" id="allowLevelBadge">🌱 레벨 1. 새싹 챌린저</div>
+            <span style="font-size:12px;font-weight:800;color:#92400e;" id="allowLevelPct">0%</span>
+          </div>
+          <div class="level-progress-track">
+            <div class="level-progress-fill" id="allowLevelFill" style="width:0%;"></div>
+          </div>
+          <div class="level-msg" id="allowLevelMsg">조금만 더 모으면 다음 레벨이에요! 화이팅! 💪</div>
+          <div class="coupon-box">
+            <div>
+              <div class="coupon-info">🎟️ 레벨업 보상: 1시간 자유권</div>
+              <div class="coupon-sub" id="allowCouponSub">레벨이 오를 때마다 1시간 자유권 1장 획득!</div>
+            </div>
+            <div class="coupon-actions">
+              <div class="coupon-badge" id="allowCouponCount">보유 0장</div>
+              <button type="button" class="coupon-use-btn" id="allowCouponUseBtn" onclick="useFreeCoupon()" style="display:none;">사용함</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="allowance-grid">
+          <div class="allowance-box exam">
+            <div class="kpi-label">🏆 시험에서 받은 용돈</div>
+            <div class="kpi-value" id="allowExamTotal">0원</div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;" id="allowExamCount">100점 0회 × 2,000원</div>
+          </div>
+          <div class="allowance-box star">
+            <div class="kpi-label">⭐ 별점에서 받은 용돈</div>
+            <div class="kpi-value" id="allowStarTotal">0원</div>
+            <div style="font-size:12px;color:#64748b;margin-top:4px;" id="allowStarCount">완료 별 0개 × 500원</div>
+          </div>
+        </div>
+
+        <div class="card" id="starRewardCard">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 class="chart-title" style="margin:0;">⭐ 이번 주 별 1개당 용돈</h3>
+            <span style="font-size:12px;font-weight:700;color:#7c3aed;" id="starRewardLabel">현재 500원</span>
+          </div>
+          <div style="display:flex;gap:8px;" id="starRewardControls">
+            <input type="number" id="starRewardInput" class="comment-input" min="0" max="1000" step="10" placeholder="0~1000원" />
+            <button type="button" class="comment-submit" style="background:#7c3aed;" onclick="saveStarReward()">저장</button>
+          </div>
+          <div id="starRewardLockNotice" style="display:none;font-size:12px;color:#475569;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:10px;padding:10px 12px;">
+            💡 별 1개당 용돈은 <b>가족이 함께 정한 금액</b>으로 자동 계산돼요. 금액을 바꾸고 싶을 때는 <b>👨 아빠</b> 탭에서 설정할 수 있어요.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="chart-title">💰 최근 용돈 적립 내역</h3>
+          <div id="allowanceHistoryList"></div>
+        </div>
+      </section>
+
+      <!-- 4. 통계 탭 -->
+      <section id="tab-stats" class="tab-panel">
+        <div class="period-segment" style="grid-template-columns: repeat(4, 1fr);">
+          <button type="button" class="period-btn" data-period="daily" onclick="setStatPeriod('daily')">일별</button>
+          <button type="button" class="period-btn active" data-period="weekly" onclick="setStatPeriod('weekly')">일주일</button>
+          <button type="button" class="period-btn" data-period="monthly" onclick="setStatPeriod('monthly')">월별</button>
+          <button type="button" class="period-btn" data-period="yearly" onclick="setStatPeriod('yearly')">년별</button>
+        </div>
+
+        <div style="text-align:center; font-size:13px; font-weight:700; color:#475569; margin-bottom:12px;" id="statPeriodLabel"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">공부계획 완료율</div>
+            <div class="kpi-value" id="kpiPlanRate">0%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">완료 ⭐ / 다음엔 잘할께요 🌱</div>
+            <div class="kpi-value" id="kpiPlanCounts">0 / 0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">계획 실행 시간</div>
+            <div class="kpi-value" id="kpiExecMins">0분</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">시험 평균 점수</div>
+            <div class="kpi-value" id="kpiExamAvg">0점</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="chart-title">일별 공부계획 완료율</h3>
+          <div id="planRateChart"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="chart-title">항목별 공부계획 수행 현황</h3>
+          <div id="planItemChart"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="chart-title">항목별 세부 실행 기록 (계획 vs 실행)</h3>
+          <div id="planDetailLog"></div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" class="nav-btn active" data-tab="plan" onclick="switchTab('plan')">
+        <span class="nav-icon">📋</span>
+        <span>공부계획</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="exam" onclick="switchTab('exam')">
+        <span class="nav-icon">🏆</span>
+        <span>시험</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="allowance" onclick="switchTab('allowance')">
+        <span class="nav-icon">💰</span>
+        <span>용돈</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="stats" onclick="switchTab('stats')">
+        <span class="nav-icon">📊</span>
+        <span>통계</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 공부계획 추가 모달 -->
+  <div id="planModal" class="modal-overlay" onclick="handleOverlayClick(event, 'planModal')">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h3 class="modal-title">공부계획 항목 추가</h3>
+        <button type="button" class="close-btn" onclick="closeModal('planModal')">✕</button>
+      </div>
+      <form id="planForm" onsubmit="savePlanItem(event)">
+        <div class="form-group">
+          <label class="form-label" for="planDate">날짜</label>
+          <input type="date" id="planDate" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="planTitle">공부 항목</label>
+          <input type="text" id="planTitle" class="form-input" placeholder="예: 국어 독해" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="planPlannedMins">계획 시간 (분)</label>
+          <input type="number" id="planPlannedMins" class="form-input" min="1" max="300" value="20" placeholder="예: 20" required />
+        </div>
+        <button type="submit" class="btn-primary">추가하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 공부계획 수정 모달 -->
+  <div id="editPlanModal" class="modal-overlay center" onclick="handleOverlayClick(event, 'editPlanModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">공부계획 바로 수정</h3>
+        <button type="button" class="close-btn" onclick="closeModal('editPlanModal')">✕</button>
+      </div>
+      <form id="editPlanForm" onsubmit="saveEditedPlan(event)">
+        <input type="hidden" id="editPlanDate" />
+        <input type="hidden" id="editPlanId" />
+        <div class="form-group">
+          <label class="form-label" for="editPlanTitle">공부 항목</label>
+          <input type="text" id="editPlanTitle" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editPlanPlannedMins">계획 시간 (분)</label>
+          <input type="number" id="editPlanPlannedMins" class="form-input" min="1" max="300" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">실행 시작 & 끝난 시간 (선택)</label>
+          <div class="time-grid">
+            <input type="time" id="editExecStart" class="form-input" />
+            <input type="time" id="editExecEnd" class="form-input" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editPlanStatus">상태</label>
+          <select id="editPlanStatus" class="form-input">
+            <option value="none">빈칸</option>
+            <option value="done">⭐ 완료</option>
+            <option value="fail">🌱 다음엔 잘할께요</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">저장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 실행 시작/끝 시간 입력 모달 -->
+  <div id="execTimeModal" class="modal-overlay center" onclick="handleOverlayClick(event, 'execTimeModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="execModalTitle">공부 실행 시간 기록</h3>
+        <button type="button" class="close-btn" onclick="closeModal('execTimeModal')">✕</button>
+      </div>
+      <form id="execTimeForm" onsubmit="saveExecTime(event)">
+        <input type="hidden" id="execPlanId" />
+        <div class="form-group">
+          <label class="form-label">공부 실행 시작 & 끝난 시간</label>
+          <div class="time-grid">
+            <input type="time" id="execStart" class="form-input" required />
+            <input type="time" id="execEnd" class="form-input" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary">저장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 시험 추가 모달 -->
+  <div id="examModal" class="modal-overlay" onclick="handleOverlayClick(event, 'examModal')">
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="modal-header">
+        <h3 class="modal-title">시험 성적 추가</h3>
+        <button type="button" class="close-btn" onclick="closeModal('examModal')">✕</button>
+      </div>
+      <form id="examForm" onsubmit="saveExam(event)">
+        <div class="form-group">
+          <label class="form-label" for="examDate">날짜</label>
+          <input type="date" id="examDate" class="form-input" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label">시험 종류</label>
+          <div class="chip-group">
+            <button type="button" class="chip emerald selected" onclick="selectChip('examType', this, '영어단어시험')">영어단어시험</button>
+            <button type="button" class="chip emerald" onclick="selectChip('examType', this, '영어문장시험')">영어문장시험</button>
+            <button type="button" class="chip emerald" onclick="selectChip('examType', this, '기타')">기타</button>
+          </div>
+          <input type="hidden" id="examType" value="영어단어시험" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">과목</label>
+          <div class="chip-group">
+            <button type="button" class="chip emerald selected" onclick="selectChip('examSubject', this, '영어')">영어</button>
+            <button type="button" class="chip emerald" onclick="selectChip('examSubject', this, '수학')">수학</button>
+            <button type="button" class="chip emerald" onclick="selectChip('examSubject', this, '과학')">과학</button>
+            <button type="button" class="chip emerald" onclick="selectChip('examSubject', this, '사회')">사회</button>
+            <button type="button" class="chip emerald" onclick="selectChip('examSubject', this, '기타')">기타</button>
+          </div>
+          <input type="hidden" id="examSubject" value="영어" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="examScore">점수 (0~100)</label>
+          <input type="number" id="examScore" class="form-input" min="0" max="100" placeholder="예: 100" oninput="checkBonusAlert()" required />
+          <div class="bonus-alert" id="bonusAlert">🏆 100점 보너스 +2,000원 자동 적립!</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="examMemo">메모</label>
+          <input type="text" id="examMemo" class="form-input" placeholder="예: 실수 없이 다 맞음!" />
+        </div>
+        <button type="submit" class="btn-primary emerald">저장하기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 가족 코드 설정 모달 -->
+  <div id="familyModal" class="modal-overlay center" onclick="handleOverlayClick(event, 'familyModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">가족 공유 코드 설정</h3>
+        <button type="button" class="close-btn" onclick="closeModal('familyModal')">✕</button>
+      </div>
+      <p style="margin:0 0 14px; font-size:13px; color:#64748b; line-height:1.5;">
+        아들·엄마·아빠 스마트폰에서 <b>동일한 가족 코드</b>를 입력하면 Firebase를 통해 실시간으로 기록이 자동 연동됩니다.
+      </p>
+      <div class="form-group">
+        <input type="text" id="familyCodeInput" class="form-input" placeholder="예: myfamily" />
+      </div>
+      <button type="button" class="btn-primary" onclick="saveFamilyCode()">가족 코드 적용하기</button>
+      <div id="parentPinChangeBox" style="display:none; margin-top:18px; padding-top:16px; border-top:1px solid #e2e8f0;">
+        <label class="form-label" for="newParentPinInput">🔒 아빠·엄마 비밀번호(PIN 4자리) 변경</label>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="newParentPinInput" class="form-input" inputmode="numeric" maxlength="4" placeholder="새 숫자 4자리" />
+          <button type="button" class="comment-submit" style="min-height:46px; padding:0 16px;" onclick="saveNewParentPin()">변경</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 부모 PIN 입력 모달 -->
+  <div id="pinModal" class="modal-overlay center" onclick="handleOverlayClick(event, 'pinModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title" id="pinModalTitle">🔒 부모님 비밀번호 입력</h3>
+        <button type="button" class="close-btn" onclick="closeModal('pinModal')">✕</button>
+      </div>
+      <p style="margin:0 0 12px; font-size:13px; color:#64748b;">
+        <b>아빠·엄마</b> 모드로 전환하려면 4자리 숫자를 입력해 주세요. (기본: 0000)
+      </p>
+      <form onsubmit="submitParentPin(event)">
+        <div class="form-group">
+          <input type="password" id="parentPinInput" class="form-input" inputmode="numeric" maxlength="4" placeholder="••••" style="text-align:center; font-size:24px; letter-spacing:0.35em;" autocomplete="off" required />
+        </div>
+        <button type="submit" class="btn-primary">확인</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      const DB_BASE_URL = 'https://son-study-a836d-default-rtdb.firebaseio.com';
+      const CACHE_PREFIX = 'son_study_plan_v6_cache';
+      const LEGACY_LS_KEY = 'son_study_plan_v4_cache';
+      const ROLE_KEY = 'son_study_record_role_v1';
+      const FAMILY_KEY = 'son_study_record_family_v1';
+      const DIRTY_PREFIX = 'son_study_record_dirty_v3';
+
+      const LEVELS = [
+        { min: 0, max: 5000, title: '🌱 레벨 1. 새싹 챌린저' },
+        { min: 5000, max: 10000, title: '🔥 레벨 2. 열정 스터디러' },
+        { min: 10000, max: 20000, title: '🚀 레벨 3. 슈퍼 우등생' },
+        { min: 20000, max: 50000, title: '👑 레벨 4. 공부 마스터' },
+        { min: 50000, max: 100000, title: '🏆 레벨 5. 전설의 챔피언' }
+      ];
+
+      function formatDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function getTodayStr() { return formatDate(new Date()); }
+
+      function getCacheKey() { return `${CACHE_PREFIX}:${encodeURIComponent(state.familyCode || 'myfamily')}`; }
+      function getDirtyKey() { return `${DIRTY_PREFIX}:${encodeURIComponent(state.familyCode || 'myfamily')}`; }
+
+      function getWeekDates(baseDateStr) {
+        const d = new Date((/^\d{4}-\d{2}-\d{2}$/.test(baseDateStr || '') ? baseDateStr : getTodayStr()) + 'T00:00:00');
+        const day = d.getDay();
+        const diffToMon = (day === 0 ? -6 : 1 - day);
+        const mon = new Date(d);
+        mon.setDate(d.getDate() + diffToMon);
+        const dates = [];
+        for (let i = 0; i < 7; i++) {
+          const cur = new Date(mon);
+          cur.setDate(mon.getDate() + i);
+          dates.push(formatDate(cur));
+        }
+        return dates;
+      }
+
+      function getWeekKey(dateStr) {
+        const dates = getWeekDates(dateStr || getTodayStr());
+        return dates[0] || getTodayStr();
+      }
+
+      // Single Source of Truth State
+      // datePlans[YYYY-MM-DD] = [ { id, title, plannedMinutes, status, startTime, endTime }, ... ]
+      let state = {
+        role: ['아들', '엄마', '아빠'].includes(localStorage.getItem(ROLE_KEY)) ? localStorage.getItem(ROLE_KEY) : '아들',
+        roleEmoji: (localStorage.getItem(ROLE_KEY) === '엄마') ? '👩' : (localStorage.getItem(ROLE_KEY) === '아빠' ? '👨' : '👦'),
+        familyCode: (localStorage.getItem(FAMILY_KEY) || 'myfamily').trim().slice(0, 80) || 'myfamily',
+        activeTab: 'plan',
+        statPeriod: 'weekly',
+        selectedWeekDate: getTodayStr(),
+        weekStatusFilter: 'all',
+        weeklyGoal: '매일 수학 풀기, 책 30분 읽기',
+        weeklyGoals: {},
+        datePlans: {},
+        starReward: 500,
+        usedCoupons: 0,
+        parentPin: '0000',
+        dailyMoods: {},
+        exams: []
+      };
+
+      // --- Normalization & Legacy Migration (One-way merge into datePlans) ---
+      function normalizeStatus(st) {
+        return (st === 'done' || st === 'fail') ? st : 'none';
+      }
+
+      function normalizeUnit(val) {
+        const n = Number(val);
+        return Number.isFinite(n) ? Math.min(1000, Math.max(0, Math.round(n))) : 500;
+      }
+
+      function migrateFromRawData(data) {
+        if (!data || typeof data !== 'object') return;
+        if (typeof data.weeklyGoal === 'string' && data.weeklyGoal.trim()) state.weeklyGoal = data.weeklyGoal;
+        state.weeklyGoals = (data.weeklyGoals && typeof data.weeklyGoals === 'object') ? { ...data.weeklyGoals } : {};
+        state.starReward = normalizeUnit(data.starReward !== undefined ? data.starReward : state.starReward);
+        state.usedCoupons = (data.usedCoupons !== undefined && Number.isFinite(Number(data.usedCoupons)))
+          ? Math.min(100000, Math.max(0, Math.round(Number(data.usedCoupons)))) : 0;
+        if (typeof data.parentPin === 'string' && /^\d{4}$/.test(data.parentPin)) state.parentPin = data.parentPin;
+        state.dailyMoods = (data.dailyMoods && typeof data.dailyMoods === 'object' && !Array.isArray(data.dailyMoods)) ? { ...data.dailyMoods } : {};
+        const examRows = Array.isArray(data.exams) ? data.exams : (data.exams && typeof data.exams === 'object' ? Object.values(data.exams) : []);
+        state.exams = examRows.filter(e => e && typeof e === 'object').map(e => ({ ...e, score: Math.min(100, Math.max(0, Number(e.score) || 0)) }));
+
+        // Legacy dailyLogs are merged into datePlans ONLY for items that actually exist in datePlans[dateStr].
+        // Orphan dailyLogs (deleted items or ghost entries) are intentionally DROPPED to prevent ghost rewards!
+        const legacyLogs = (data.dailyLogs && typeof data.dailyLogs === 'object') ? data.dailyLogs : {};
+        const normPlans = {};
+        if (data.datePlans && typeof data.datePlans === 'object') {
+          Object.entries(data.datePlans).forEach(([dStr, rawArr]) => {
+            const arr = Array.isArray(rawArr) ? rawArr : (rawArr && typeof rawArr === 'object' ? Object.values(rawArr) : []);
+            const dayLog = (legacyLogs[dStr] && typeof legacyLogs[dStr] === 'object') ? legacyLogs[dStr] : {};
+            const cleaned = arr
+              .filter(p => p && typeof p === 'object' && p.id)
+              .map(p => {
+                const logEntry = dayLog[p.id] || {};
+                const status = normalizeStatus(p.status !== undefined ? p.status : logEntry.status);
+                const startTime = typeof p.startTime === 'string' ? p.startTime : (typeof logEntry.startTime === 'string' ? logEntry.startTime : '');
+                const endTime = typeof p.endTime === 'string' ? p.endTime : (typeof logEntry.endTime === 'string' ? logEntry.endTime : '');
+                return {
+                  id: String(p.id),
+                  title: String(p.title || '공부항목').trim() || '공부항목',
+                  plannedMinutes: Math.min(300, Math.max(1, Number(p.plannedMinutes) || 20)),
+                  status,
+                  startTime,
+                  endTime
+                };
+              });
+            if (cleaned.length > 0) normPlans[dStr] = cleaned;
+          });
+        }
+        state.datePlans = normPlans;
+      }
+
+      // --- Shared Aggregation (Single Source of Truth for Plan, Allowance, Stats) ---
+      function getPlansForDate(dateStr) {
+        return Array.isArray(state.datePlans[dateStr]) ? state.datePlans[dateStr] : [];
+      }
+
+      function getAllDonePlanItems() {
+        const items = [];
+        Object.entries(state.datePlans || {}).forEach(([dStr, plans]) => {
+          if (!Array.isArray(plans)) return;
+          plans.forEach(p => {
+            if (p && p.status === 'done') {
+              items.push({ date: dStr, id: p.id, title: p.title });
+            }
+          });
+        });
+        return items;
+      }
+
+      function getAllowanceSummary() {
+        const exams = state.exams || [];
+        const perfect = exams.filter(e => Number(e.score) === 100);
+        const paidPerfect = perfect.filter(e => e.allowancePaid);
+        const examPaid = paidPerfect.length * 2000;
+        const examPending = (perfect.length - paidPerfect.length) * 2000;
+
+        const unit = normalizeUnit(state.starReward);
+        const doneItems = getAllDonePlanItems();
+        const starCount = doneItems.length;
+        const starEarned = starCount * unit;
+        const totalEarned = examPaid + starEarned;
+
+        let curLvIdx = LEVELS.findIndex(l => totalEarned < l.max);
+        if (curLvIdx === -1) curLvIdx = LEVELS.length - 1;
+        const curLv = LEVELS[curLvIdx];
+        const pct = Math.min(100, Math.max(0, Math.round(((totalEarned - curLv.min) / (curLv.max - curLv.min)) * 100)));
+        const remain = Math.max(0, curLv.max - totalEarned);
+
+        const earnedCoupons = Math.max(0, curLvIdx);
+        const usedCoupons = Math.max(0, Number(state.usedCoupons) || 0);
+        const remainingCoupons = Math.max(0, earnedCoupons - usedCoupons);
+
+        return {
+          exams, perfect, paidPerfect, examPaid, examPending,
+          unit, doneItems, starCount, starEarned, totalEarned,
+          curLv, curLvIdx, pct, remain, earnedCoupons, usedCoupons, remainingCoupons
+        };
+      }
+
+      // --- Firebase Sync (PATCH-based path updates to prevent overwrite conflicts) ---
+      function getFamilyBaseUrl() {
+        const safeCode = encodeURIComponent(state.familyCode.trim() || 'myfamily');
+        return `${DB_BASE_URL}/families/${safeCode}`;
+      }
+
+      function setSyncUI(online, text) {
+        const box = document.getElementById('syncStatus');
+        const label = document.getElementById('syncText');
+        if (!box || !label) return;
+        box.classList.toggle('offline', !online);
+        label.textContent = text;
+      }
+
+      function saveLocalCache() {
+        try {
+          localStorage.setItem(getCacheKey(), JSON.stringify({
+            weeklyGoal: state.weeklyGoal,
+            weeklyGoals: state.weeklyGoals,
+            starReward: state.starReward,
+            usedCoupons: state.usedCoupons,
+            parentPin: state.parentPin,
+            datePlans: state.datePlans,
+            dailyMoods: state.dailyMoods,
+            exams: state.exams
+          }));
+        } catch (e) {}
+      }
+
+      function loadLocalCache() {
+        try {
+          const raw = localStorage.getItem(getCacheKey()) || (state.familyCode === 'myfamily' ? localStorage.getItem(LEGACY_LS_KEY) : null);
+          if (!raw) return;
+          migrateFromRawData(JSON.parse(raw));
+          saveLocalCache();
+        } catch (e) {}
+      }
+
+      let lastPushAt = 0;
+      let pendingPatch = {};
+      let patchInFlight = false;
+      let pullInFlight = false;
+      let hasDirty = localStorage.getItem(getDirtyKey()) === '1';
+      let syncGeneration = 0;
+      let retryDelay = 1000;
+
+      function setDirty(v) {
+        hasDirty = v;
+        try { localStorage.setItem(getDirtyKey(), v ? '1' : '0'); } catch (e) {}
+      }
+
+      function queuePatch(patchObj) {
+        saveLocalCache();
+        Object.assign(pendingPatch, patchObj);
+        pendingPatch.updatedAt = Date.now();
+        setDirty(true);
+        flushPatch();
+      }
+
+      async function flushPatch() {
+        if (patchInFlight) return;
+        if (!Object.keys(pendingPatch).length) {
+          setDirty(false);
+          return;
+        }
+        patchInFlight = true;
+        const bodyToSend = { ...pendingPatch };
+        pendingPatch = {};
+        const requestUrl = `${getFamilyBaseUrl()}.json`;
+        const requestGeneration = syncGeneration;
+        lastPushAt = Date.now();
+        setSyncUI(true, '동기화 중...');
+        try {
+          const res = await fetch(requestUrl, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyToSend)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (requestGeneration !== syncGeneration) return;
+          retryDelay = 1000;
+          if (!Object.keys(pendingPatch).length) {
+            setDirty(false);
+            setSyncUI(true, '실시간 연동됨');
+          }
+        } catch (e) {
+          // Never replay a previous family's request into the currently selected family.
+          if (requestGeneration === syncGeneration) {
+            pendingPatch = { ...bodyToSend, ...pendingPatch };
+            setDirty(true);
+            setSyncUI(false, '전송 대기 (오프라인)');
+          }
+        } finally {
+          patchInFlight = false;
+          lastPushAt = Date.now();
+          if (requestGeneration !== syncGeneration) {
+            // A new family may have been selected while the old request was finishing.
+            setTimeout(() => pullFromFirebase(true), 0);
+          } else if (Object.keys(pendingPatch).length) {
+            const wait = retryDelay;
+            retryDelay = Math.min(30000, retryDelay * 2);
+            setTimeout(() => flushPatch(), wait);
+          }
+        }
+      }
+
+      async function pullFromFirebase(showErrorToast) {
+        const requestGeneration = syncGeneration;
+        const requestUrl = `${getFamilyBaseUrl()}.json`;
+        if (patchInFlight || pullInFlight || Object.keys(pendingPatch).length) return;
+        if (hasDirty) {
+          // Push full normalized state once if dirty flag persisted across reload
+          queuePatch({
+            weeklyGoal: state.weeklyGoal,
+            weeklyGoals: state.weeklyGoals,
+            starReward: state.starReward,
+            usedCoupons: state.usedCoupons,
+            parentPin: state.parentPin,
+            datePlans: state.datePlans,
+            dailyMoods: state.dailyMoods,
+            exams: state.exams
+          });
+          return;
+        }
+        if (!showErrorToast && Date.now() - lastPushAt < 3500) return;
+        pullInFlight = true;
+        try {
+          const res = await fetch(requestUrl, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (requestGeneration !== syncGeneration) return;
+          if (data && typeof data === 'object') {
+            const hadLegacyLogs = data.dailyLogs !== undefined;
+            migrateFromRawData(data);
+            saveLocalCache();
+            if (hadLegacyLogs) {
+              // Clean up legacy dailyLogs on server after migrating into datePlans
+              queuePatch({ datePlans: state.datePlans, dailyLogs: null });
+            }
+          }
+          renderAll();
+          setSyncUI(true, '실시간 연동됨');
+        } catch (e) {
+          if (requestGeneration !== syncGeneration) return;
+          setSyncUI(false, '오프라인 (저장됨)');
+          if (showErrorToast) showToast('서버 연결을 확인해 주세요');
+        } finally {
+          pullInFlight = false;
+          if (requestGeneration !== syncGeneration) setTimeout(() => pullFromFirebase(true), 0);
+        }
+      }
+
+      // --- UI Helpers ---
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
+
+      function calcMinutes(start, end) {
+        if (!start || !end) return 0;
+        const [sh, sm] = start.split(':').map(Number);
+        const [eh, em] = end.split(':').map(Number);
+        if (![sh, sm, eh, em].every(Number.isFinite) || sh < 0 || sh > 23 || eh < 0 || eh > 23 || sm < 0 || sm > 59 || em < 0 || em > 59) return 0;
+        let diff = (eh * 60 + em) - (sh * 60 + sm);
+        if (diff < 0) diff += 24 * 60;
+        return diff;
+      }
+
+      function formatMinutes(m) {
+        const num = Number(m) || 0;
+        if (num < 60) return `${num}분`;
+        const h = Math.floor(num / 60);
+        const r = num % 60;
+        return r > 0 ? `${h}시간 ${r}분` : `${h}시간`;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function getActivePlanDate() {
+        return state.selectedWeekDate || getTodayStr();
+      }
+
+      // --- Role & PIN ---
+      let pendingRole = null;
+
+      function applyRole(role, emoji) {
+        state.role = role;
+        state.roleEmoji = emoji;
+        localStorage.setItem(ROLE_KEY, role);
+        document.querySelectorAll('.role-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.role === role);
+        });
+        renderAll();
+        showToast(`${emoji} ${role} 역할로 전환했어요`);
+      }
+
+      window.setRole = function (role, emoji) {
+        if (role === state.role) return;
+        const isTargetParent = (role === '아빠' || role === '엄마');
+        const isCurrentlyParent = (state.role === '아빠' || state.role === '엄마');
+        if (isTargetParent && !isCurrentlyParent) {
+          pendingRole = { role, emoji };
+          document.getElementById('pinModalTitle').textContent = `🔒 ${emoji} ${role} 비밀번호 입력`;
+          document.getElementById('parentPinInput').value = '';
+          openModal('pinModal');
+          setTimeout(() => document.getElementById('parentPinInput').focus(), 100);
+          return;
+        }
+        applyRole(role, emoji);
+      };
+
+      window.submitParentPin = function (e) {
+        e.preventDefault();
+        const entered = (document.getElementById('parentPinInput').value || '').trim();
+        if (entered !== (state.parentPin || '0000')) {
+          document.getElementById('parentPinInput').value = '';
+          return showToast('비밀번호가 일치하지 않아요');
+        }
+        closeModal('pinModal');
+        if (pendingRole) {
+          applyRole(pendingRole.role, pendingRole.emoji);
+          pendingRole = null;
+        }
+      };
+
+      window.saveNewParentPin = function () {
+        if (state.role !== '아빠' && state.role !== '엄마') {
+          return showToast('아빠나 엄마 모드에서만 변경할 수 있어요');
+        }
+        const next = (document.getElementById('newParentPinInput').value || '').trim();
+        if (!/^\d{4}$/.test(next)) return showToast('숫자 4자리를 입력해 주세요');
+        state.parentPin = next;
+        document.getElementById('newParentPinInput').value = '';
+        queuePatch({ parentPin: next });
+        showToast('🔒 아빠·엄마 비밀번호를 변경했어요');
+      };
+
+      // --- Navigation & Modals ---
+      window.switchTab = function (tab) {
+        state.activeTab = tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(`tab-${tab}`).classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        if (tab === 'stats') renderStats();
+        if (tab === 'allowance') renderAllowanceTab();
+      };
+
+      window.openModal = function (id) {
+        document.getElementById(id).classList.add('open');
+        document.body.classList.add('modal-open');
+      };
+
+      window.closeModal = function (id) {
+        document.getElementById(id).classList.remove('open');
+        document.body.classList.remove('modal-open');
+      };
+
+      window.handleOverlayClick = function (e, id) {
+        if (e.target.id === id) window.closeModal(id);
+      };
+
+      window.openPlanModal = function () {
+        document.getElementById('planDate').value = getActivePlanDate();
+        document.getElementById('planTitle').value = '';
+        document.getElementById('planPlannedMins').value = '20';
+        openModal('planModal');
+      };
+
+      window.openExecTimeModal = function (planId) {
+        const activeDate = getActivePlanDate();
+        const plan = getPlansForDate(activeDate).find(t => t.id === planId);
+        if (!plan) return;
+        document.getElementById('execPlanId').value = planId;
+        document.getElementById('execModalTitle').textContent = `${plan.title} 실행 시간`;
+        document.getElementById('execStart').value = plan.startTime || '16:00';
+        document.getElementById('execEnd').value = plan.endTime || '16:20';
+        openModal('execTimeModal');
+      };
+
+      window.openExamModal = function () {
+        document.getElementById('examDate').value = getTodayStr();
+        document.getElementById('examScore').value = '';
+        document.getElementById('examMemo').value = '';
+        document.getElementById('bonusAlert').classList.remove('show');
+        openModal('examModal');
+      };
+
+      window.openFamilyModal = function () {
+        document.getElementById('familyCodeInput').value = state.familyCode;
+        const pinBox = document.getElementById('parentPinChangeBox');
+        if (pinBox) {
+          pinBox.style.display = (state.role === '아빠' || state.role === '엄마') ? 'block' : 'none';
+          document.getElementById('newParentPinInput').value = '';
+        }
+        openModal('familyModal');
+      };
+
+      window.saveFamilyCode = function () {
+        const val = document.getElementById('familyCodeInput').value.trim();
+        if (!val) return showToast('가족 코드를 입력해 주세요');
+        if (val.length > 80 || !/^[\w가-힣-]+$/.test(val)) return showToast('가족 코드는 한글·영문·숫자·하이픈·밑줄만 사용할 수 있어요');
+        if (val !== state.familyCode) {
+          // Isolate all in-flight work from the previous family.
+          syncGeneration++;
+          pendingPatch = {};
+          retryDelay = 1000;
+          state.familyCode = val;
+          state.weeklyGoal = '매일 수학 풀기, 책 30분 읽기';
+          state.weeklyGoals = {};
+          state.datePlans = {};
+          state.dailyMoods = {};
+          state.exams = [];
+          state.starReward = 500;
+          state.usedCoupons = 0;
+          state.parentPin = '0000';
+          hasDirty = false;
+          try { localStorage.removeItem(getDirtyKey()); } catch (e) {}
+          saveLocalCache();
+        }
+        state.familyCode = val;
+        localStorage.setItem(FAMILY_KEY, val);
+        document.getElementById('familyCodeText').textContent = `가족 코드: ${val}`;
+        closeModal('familyModal');
+        renderAll();
+        pullFromFirebase(true);
+        showToast(`가족 코드 '${val}'(으)로 연결했어요`);
+      };
+
+      window.selectChip = function (inputId, btn, val) {
+        document.getElementById(inputId).value = val;
+        btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+        btn.classList.add('selected');
+      };
+
+      window.checkBonusAlert = function () {
+        const val = Number(document.getElementById('examScore').value);
+        document.getElementById('bonusAlert').classList.toggle('show', val === 100);
+      };
+
+      // --- Plan & Goal & Mood Actions ---
+      window.toggleGoalEdit = function () {
+        const box = document.getElementById('goalEditBox');
+        const show = box.style.display === 'none';
+        box.style.display = show ? 'flex' : 'none';
+        if (show) {
+          const wkKey = getWeekKey(getActivePlanDate());
+          document.getElementById('weeklyGoalInput').value = state.weeklyGoals[wkKey] || state.weeklyGoal;
+          document.getElementById('weeklyGoalInput').focus();
+        }
+      };
+
+      window.saveWeeklyGoal = function () {
+        const val = document.getElementById('weeklyGoalInput').value.trim();
+        if (!val) return showToast('목표를 입력해 주세요');
+        const wkKey = getWeekKey(getActivePlanDate());
+        state.weeklyGoals[wkKey] = val;
+        state.weeklyGoal = val;
+        document.getElementById('goalEditBox').style.display = 'none';
+        renderPlanTab();
+        queuePatch({ weeklyGoal: val, [`weeklyGoals/${wkKey}`]: val });
+        showToast('이번 주 목표를 저장했어요! 🎯');
+      };
+
+      window.selectMood = function (emoji) {
+        const activeDate = getActivePlanDate();
+        const prev = state.dailyMoods[activeDate] || {};
+        state.dailyMoods[activeDate] = { ...prev, mood: emoji };
+        renderPlanTab();
+        queuePatch({ [`dailyMoods/${activeDate}`]: state.dailyMoods[activeDate] });
+        showToast(`오늘의 기분을 ${emoji} 로 기록했어요!`);
+      };
+
+      window.saveDailyPromise = function () {
+        const activeDate = getActivePlanDate();
+        const text = (document.getElementById('dailyPromiseInput').value || '').trim();
+        const prev = state.dailyMoods[activeDate] || {};
+        state.dailyMoods[activeDate] = { ...prev, promise: text };
+        queuePatch({ [`dailyMoods/${activeDate}`]: state.dailyMoods[activeDate] });
+        showToast('한 줄 다짐을 저장했어요! 화이팅 ✨');
+      };
+
+      window.savePlanItem = function (e) {
+        e.preventDefault();
+        const targetDate = document.getElementById('planDate').value || getActivePlanDate();
+        const title = document.getElementById('planTitle').value.trim();
+        const plannedMinutes = Math.max(1, Number(document.getElementById('planPlannedMins').value) || 20);
+        if (!title) return;
+        if (!Array.isArray(state.datePlans[targetDate])) state.datePlans[targetDate] = [];
+        state.datePlans[targetDate].push({
+          id: 'p_' + Date.now(),
+          title,
+          plannedMinutes,
+          status: 'none',
+          startTime: '',
+          endTime: ''
+        });
+        state.selectedWeekDate = targetDate;
+        renderAll();
+        queuePatch({ [`datePlans/${targetDate}`]: state.datePlans[targetDate] });
+        closeModal('planModal');
+        showToast(`${targetDate} 공부계획을 추가했어요! 📋`);
+      };
+
+      window.deletePlanTemplate = function (id) {
+        const activeDate = getActivePlanDate();
+        const nextList = getPlansForDate(activeDate).filter(t => t.id !== id);
+        if (nextList.length > 0) state.datePlans[activeDate] = nextList;
+        else delete state.datePlans[activeDate];
+        renderAll();
+        queuePatch({ [`datePlans/${activeDate}`]: nextList.length > 0 ? nextList : null });
+        showToast('공부계획 항목을 삭제했어요');
+      };
+
+      window.cyclePlanStatus = function (planId) {
+        const activeDate = getActivePlanDate();
+        const plans = getPlansForDate(activeDate);
+        const plan = plans.find(p => p.id === planId);
+        if (!plan) return;
+        if (plan.status === 'none' || !plan.status) plan.status = 'done';
+        else if (plan.status === 'done') plan.status = 'fail';
+        else plan.status = 'none';
+        renderAll();
+        queuePatch({ [`datePlans/${activeDate}`]: plans });
+        if (plan.status === 'done') {
+          showToast(`⭐ 완료! 용돈 +${normalizeUnit(state.starReward).toLocaleString()}원 적립!`);
+        }
+      };
+
+      window.saveExecTime = function (e) {
+        e.preventDefault();
+        const activeDate = getActivePlanDate();
+        const planId = document.getElementById('execPlanId').value;
+        const startTime = document.getElementById('execStart').value;
+        const endTime = document.getElementById('execEnd').value;
+        if (calcMinutes(startTime, endTime) <= 0) return showToast('끝난 시간을 시작 시간보다 늦게 설정해 주세요');
+        const plans = getPlansForDate(activeDate);
+        const plan = plans.find(p => p.id === planId);
+        if (!plan) return;
+        plan.startTime = startTime;
+        plan.endTime = endTime;
+        closeModal('execTimeModal');
+        renderAll();
+        queuePatch({ [`datePlans/${activeDate}`]: plans });
+        showToast('실행 시간을 기록했어요 ⏱');
+      };
+
+      window.openEditPlanModal = function (dateStr, planId) {
+        const plan = getPlansForDate(dateStr).find(p => p.id === planId);
+        if (!plan) return;
+        document.getElementById('editPlanDate').value = dateStr;
+        document.getElementById('editPlanId').value = planId;
+        document.getElementById('editPlanTitle').value = plan.title || '';
+        document.getElementById('editPlanPlannedMins').value = plan.plannedMinutes || 20;
+        document.getElementById('editExecStart').value = plan.startTime || '';
+        document.getElementById('editExecEnd').value = plan.endTime || '';
+        document.getElementById('editPlanStatus').value = normalizeStatus(plan.status);
+        openModal('editPlanModal');
+      };
+
+      window.saveEditedPlan = function (e) {
+        e.preventDefault();
+        const dateStr = document.getElementById('editPlanDate').value;
+        const planId = document.getElementById('editPlanId').value;
+        const title = document.getElementById('editPlanTitle').value.trim();
+        const plannedMinutes = Math.max(1, Number(document.getElementById('editPlanPlannedMins').value) || 20);
+        const startTime = document.getElementById('editExecStart').value;
+        const endTime = document.getElementById('editExecEnd').value;
+        const status = normalizeStatus(document.getElementById('editPlanStatus').value);
+
+        if (!title) return showToast('공부 항목을 입력해 주세요');
+        if (startTime && endTime && calcMinutes(startTime, endTime) <= 0) {
+          return showToast('끝난 시간을 시작 시간보다 늦게 설정해 주세요');
+        }
+
+        const plans = getPlansForDate(dateStr);
+        const plan = plans.find(p => p.id === planId);
+        if (!plan) return;
+        plan.title = title;
+        plan.plannedMinutes = plannedMinutes;
+        plan.startTime = startTime || '';
+        plan.endTime = endTime || '';
+        plan.status = status;
+
+        closeModal('editPlanModal');
+        renderAll();
+        queuePatch({ [`datePlans/${dateStr}`]: plans });
+        showToast('수행 내역을 수정했어요! ✏️');
+      };
+
+      // --- Allowance Actions ---
+      window.saveStarReward = function () {
+        if (state.role !== '아빠') return showToast('🔒 아빠만 별점당 용돈을 설정할 수 있어요');
+        const raw = Number(document.getElementById('starRewardInput').value);
+        if (Number.isNaN(raw)) return showToast('0~1000원 사이의 금액을 입력해 주세요');
+        const val = normalizeUnit(raw);
+        state.starReward = val;
+        renderAllowanceTab();
+        queuePatch({ starReward: val });
+        showToast(`별 1개당 ${val.toLocaleString()}원으로 설정했어요 ⭐`);
+      };
+
+      window.useFreeCoupon = function () {
+        if (state.role !== '아빠' && state.role !== '엄마') {
+          return showToast('아빠나 엄마만 자유이용권을 차감할 수 있어요');
+        }
+        const summary = getAllowanceSummary();
+        if (summary.remainingCoupons <= 0) {
+          return showToast('사용 가능한 1시간 자유권이 없어요');
+        }
+        state.usedCoupons = summary.usedCoupons + 1;
+        renderAllowanceTab();
+        queuePatch({ usedCoupons: state.usedCoupons });
+        showToast('🎟️ 1시간 자유권 1장을 사용 처리했어요!');
+      };
+
+      // --- Exam Actions ---
+      window.saveExam = function (e) {
+        e.preventDefault();
+        const score = Math.min(100, Math.max(0, Number(document.getElementById('examScore').value) || 0));
+        state.exams.unshift({
+          id: 'e_' + Date.now(),
+          date: document.getElementById('examDate').value,
+          type: document.getElementById('examType').value,
+          subject: document.getElementById('examSubject').value,
+          score,
+          memo: document.getElementById('examMemo').value.trim(),
+          allowancePaid: false,
+          likes: []
+        });
+        renderAll();
+        queuePatch({ exams: state.exams });
+        closeModal('examModal');
+        showToast(score === 100 ? '🏆 100점 축하해요! 용돈 2,000원 적립!' : '시험 성적을 저장했어요');
+      };
+
+      window.deleteExam = function (id) {
+        state.exams = state.exams.filter(x => x.id !== id);
+        renderAll();
+        queuePatch({ exams: state.exams.length > 0 ? state.exams : null });
+        showToast('시험 기록을 삭제했어요');
+      };
+
+      window.toggleExamLike = function (id) {
+        const item = state.exams.find(x => x.id === id);
+        if (!item) return;
+        const likes = Array.isArray(item.likes) ? item.likes : [];
+        const idx = likes.indexOf(state.role);
+        if (idx > -1) likes.splice(idx, 1);
+        else likes.push(state.role);
+        item.likes = likes;
+        renderExamList();
+        queuePatch({ exams: state.exams });
+      };
+
+      window.togglePaid = function (id) {
+        const item = state.exams.find(x => x.id === id);
+        if (!item) return;
+        item.allowancePaid = !item.allowancePaid;
+        renderAll();
+        queuePatch({ exams: state.exams });
+        showToast(item.allowancePaid ? '✅ 용돈 2,000원 지급 완료!' : '⏳ 지급 대기로 변경했어요');
+      };
+
+      // --- Renderers ---
+      function renderPlanTab() {
+        const today = getTodayStr();
+        const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
+        if (!state.selectedWeekDate || !/^\d{4}-\d{2}-\d{2}$/.test(state.selectedWeekDate)) {
+          state.selectedWeekDate = today;
+        }
+        const activeDate = state.selectedWeekDate;
+        const weekDates = getWeekDates(activeDate);
+        const activeIdx = Math.max(0, weekDates.indexOf(activeDate));
+        const activeDayName = dayNames[activeIdx] || '월';
+        const dayPlans = getPlansForDate(activeDate);
+        const wkKey = getWeekKey(activeDate);
+        const goalText = state.weeklyGoals[wkKey] || state.weeklyGoal || '이번 주 목표를 설정해 보세요';
+
+        const doneCount = dayPlans.filter(p => p.status === 'done').length;
+        const failCount = dayPlans.filter(p => p.status === 'fail').length;
+        const isToday = activeDate === today;
+
+        document.getElementById('planHeroDate').textContent = isToday
+          ? `오늘의 공부계획 (${activeDayName}요일 · ${activeDate.slice(5)})`
+          : `${activeDayName}요일 공부계획 (${activeDate.slice(5)})`;
+        document.getElementById('planHeroDone').textContent = `${doneCount} / ${dayPlans.length}`;
+        document.getElementById('planHeroSub').textContent = `완료 ⭐ ${doneCount} · 다음엔 잘할께요 🌱 ${failCount}`;
+        document.getElementById('weeklyGoalDisplay').textContent = goalText;
+
+        const dateInputEl = document.getElementById('weekDateSearchInput');
+        if (dateInputEl) dateInputEl.value = activeDate;
+
+        const moodInfo = state.dailyMoods[activeDate] || {};
+        const moodLabelEl = document.getElementById('moodDateLabel');
+        if (moodLabelEl) moodLabelEl.textContent = isToday ? '오늘' : activeDate.slice(5);
+        document.querySelectorAll('#moodEmojiRow .mood-btn').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.mood === moodInfo.mood);
+        });
+        const promiseEl = document.getElementById('dailyPromiseInput');
+        if (promiseEl && document.activeElement !== promiseEl) {
+          promiseEl.value = moodInfo.promise || '';
+        }
+
+        const listEl = document.getElementById('planList');
+        if (!dayPlans.length) {
+          listEl.innerHTML = `<div style="padding:24px;text-align:center;color:#94a3b8;font-size:14px;">${activeDate}에 등록된 공부계획이 없어요.<br>위 <b>+ 계획 추가</b>를 눌러 추가해 보세요!</div>`;
+        } else {
+          listEl.innerHTML = dayPlans.map(plan => {
+            const status = normalizeStatus(plan.status);
+            const symbol = status === 'done' ? '⭐' : (status === 'fail' ? '🌱' : '');
+            const sClass = status === 'done' ? 'done' : (status === 'fail' ? 'fail' : 'none');
+            const hasTime = plan.startTime && plan.endTime;
+            const execText = hasTime ? `${plan.startTime}~${plan.endTime}` : '시간 입력';
+            return `
+              <div class="plan-row">
+                <button type="button" class="status-symbol-btn ${sClass}" onclick="cyclePlanStatus('${plan.id}')" title="빈칸 → 완료(⭐) → 다음엔 잘할께요(🌱)">${symbol}</button>
+                <div class="plan-title-wrap">
+                  <div class="plan-title">${escapeHtml(plan.title)}</div>
+                  <div class="plan-sub-time">계획 ${plan.plannedMinutes}분</div>
+                </div>
+                <button type="button" class="exec-time-btn ${hasTime ? 'filled' : ''}" onclick="openExecTimeModal('${plan.id}')">${execText}</button>
+                <button type="button" class="icon-btn" onclick="deletePlanTemplate('${plan.id}')" title="삭제">🗑</button>
+              </div>
+            `;
+          }).join('');
+        }
+
+        document.getElementById('weekRangeText').textContent = `${weekDates[0].slice(5)} ~ ${weekDates[6].slice(5)} (월~일)`;
+        document.getElementById('weekSummaryGrid').innerHTML = weekDates.map((dStr, idx) => {
+          const dPlans = getPlansForDate(dStr);
+          const dDone = dPlans.filter(p => p.status === 'done').length;
+          const dFail = dPlans.filter(p => p.status === 'fail').length;
+          const classes = [
+            'week-day-box',
+            dStr === today ? 'today' : '',
+            dStr === state.selectedWeekDate ? 'selected' : ''
+          ].filter(Boolean).join(' ');
+          return `
+            <button type="button" class="${classes}" onclick="selectWeekDate('${dStr}', true)">
+              <div class="week-day-name" style="font-size:13px;font-weight:800;">${dayNames[idx]}</div>
+              <div class="week-day-stat" style="margin-top:4px;">${dDone}/${dPlans.length}</div>
+              ${dFail > 0 ? `<div class="week-day-fail" style="color:#059669;">🌱${dFail}</div>` : ''}
+            </button>
+          `;
+        }).join('');
+        renderWeekSearchResults();
+      }
+
+      window.selectWeekDate = function (dStr, scrollToPlan) {
+        if (!dStr) return;
+        state.selectedWeekDate = dStr;
+        renderPlanTab();
+        if (scrollToPlan) {
+          const hero = document.getElementById('planHeroDate');
+          const target = hero ? hero.closest('.card') : null;
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+
+      window.goToTodayPlan = function () {
+        state.selectedWeekDate = getTodayStr();
+        clearWeekSearch();
+        renderPlanTab();
+        showToast('오늘 날짜로 돌아왔어요 📅');
+      };
+
+      window.searchByDate = function (dStr) {
+        if (!dStr) return;
+        state.selectedWeekDate = dStr;
+        renderPlanTab();
+      };
+
+      window.setWeekFilter = function (filter) {
+        state.weekStatusFilter = filter;
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.wfilter === filter);
+        });
+        renderWeekSearchResults();
+      };
+
+      window.clearWeekSearch = function () {
+        const input = document.getElementById('weekSearchInput');
+        if (input) input.value = '';
+        const dateInput = document.getElementById('weekDateSearchInput');
+        if (dateInput) dateInput.value = getActivePlanDate();
+        state.weekStatusFilter = 'all';
+        document.querySelectorAll('.filter-chip').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.wfilter === 'all');
+        });
+        renderWeekSearchResults();
+      };
+
+      window.renderWeekSearchResults = renderWeekSearchResults;
+      function renderWeekSearchResults() {
+        const labelEl = document.getElementById('selectedWeekDayLabel');
+        const resEl = document.getElementById('weekSearchResults');
+        if (!labelEl || !resEl) return;
+
+        const targetDate = getActivePlanDate();
+        const query = (document.getElementById('weekSearchInput')?.value || '').trim().toLowerCase();
+        const filter = state.weekStatusFilter || 'all';
+        const weekDates = getWeekDates(targetDate);
+        const dayNames = ['월', '화', '수', '목', '금', '토', '일'];
+        const dayIdx = weekDates.indexOf(targetDate);
+        const dayNameText = dayIdx >= 0 ? ` (${dayNames[dayIdx]}요일)` : '';
+
+        labelEl.textContent = query ? `이번 주 검색 결과 · "${query}"` : `${targetDate}${dayNameText} 수행 내역`;
+
+        const datesToSearch = query ? weekDates : [targetDate];
+        const rows = [];
+        datesToSearch.forEach(dStr => {
+          getPlansForDate(dStr).forEach(plan => {
+            const st = normalizeStatus(plan.status);
+            if (filter !== 'all' && st !== filter) return;
+            if (query && !`${plan.title} ${dStr}`.toLowerCase().includes(query)) return;
+            rows.push({
+              date: dStr,
+              id: plan.id,
+              title: plan.title,
+              planned: plan.plannedMinutes,
+              status: st,
+              startTime: plan.startTime,
+              endTime: plan.endTime,
+              execMins: calcMinutes(plan.startTime, plan.endTime)
+            });
+          });
+        });
+
+        if (!rows.length) {
+          resEl.innerHTML = `<div style="font-size:12px;color:#94a3b8;text-align:center;padding:12px 0;">조건에 맞는 수행 기록이 없어요.</div>`;
+          return;
+        }
+
+        resEl.innerHTML = rows.map(r => {
+          const badge = r.status === 'done'
+            ? `<span class="tag tag-gold">⭐ 완료</span>`
+            : (r.status === 'fail' ? `<span class="tag tag-emerald">🌱 다음엔 잘할께요</span>` : `<span class="tag tag-slate">빈칸</span>`);
+          const timeText = (r.startTime && r.endTime) ? `${r.startTime}~${r.endTime} (${r.execMins}분)` : `계획 ${r.planned}분`;
+          return `
+            <button type="button" class="detail-row editable" style="width:100%;text-align:left;font-family:inherit;" onclick="openEditPlanModal('${r.date}', '${r.id}')" title="눌러서 수정">
+              <div>
+                <div style="font-weight:800;">${escapeHtml(r.title)} <span style="font-size:11px;color:#64748b;font-weight:600;">${r.date.slice(5)}</span></div>
+                <div style="font-size:12px;color:#64748b;">${timeText} · ✏️ 눌러서 수정</div>
+              </div>
+              ${badge}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function renderExamList() {
+        const exams = state.exams || [];
+        const perfect = exams.filter(e => Number(e.score) === 100);
+        const paidCount = perfect.filter(e => e.allowancePaid).length;
+        const pendingCount = perfect.length - paidCount;
+
+        document.getElementById('examHeroPaid').textContent = `${(paidCount * 2000).toLocaleString()}원`;
+        document.getElementById('examHeroSub').textContent = `총 ${exams.length}회 · 100점 ${perfect.length}회 · 대기 ${(pendingCount * 2000).toLocaleString()}원`;
+        document.getElementById('examCount').textContent = exams.length;
+
+        const container = document.getElementById('examList');
+        if (!exams.length) {
+          container.innerHTML = `<div class="empty-box">아직 시험 기록이 없어요.<br>100점을 기록하면 <b>+2,000원</b>이 자동 적립됩니다!</div>`;
+          return;
+        }
+
+        container.innerHTML = exams.map(item => {
+          const isPerfect = Number(item.score) === 100;
+          const likes = Array.isArray(item.likes) ? item.likes : [];
+          const liked = likes.includes(state.role);
+          return `
+            <div class="record-card ${isPerfect ? 'perfect' : ''}">
+              <div class="record-top">
+                <div class="tag-row">
+                  <span class="tag tag-emerald">${escapeHtml(item.subject)}</span>
+                  <span class="tag tag-slate">${escapeHtml(item.type)}</span>
+                  ${isPerfect ? `<span class="tag tag-gold">🏆 보너스 +2,000원</span>` : ''}
+                  <span class="record-date">${escapeHtml(item.date)}</span>
+                </div>
+                <button type="button" class="icon-btn" onclick="deleteExam('${item.id}')" title="삭제">🗑</button>
+              </div>
+              <div class="record-main">${item.score}점</div>
+              ${item.memo ? `<p class="record-memo">${escapeHtml(item.memo)}</p>` : ''}
+              <div class="record-actions">
+                <button type="button" class="like-btn ${liked ? 'liked' : ''}" onclick="toggleExamLike('${item.id}')">❤️ 칭찬 ${likes.length}</button>
+                ${isPerfect ? `<button type="button" class="pay-btn ${item.allowancePaid ? 'paid' : ''}" onclick="togglePaid('${item.id}')">${item.allowancePaid ? '✅ 지급 완료' : '⏳ 지급 대기'}</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderAllowanceTab() {
+        const s = getAllowanceSummary();
+        const isDad = state.role === '아빠';
+        const isParent = (state.role === '아빠' || state.role === '엄마');
+
+        const controlsEl = document.getElementById('starRewardControls');
+        const lockEl = document.getElementById('starRewardLockNotice');
+        if (controlsEl && lockEl) {
+          controlsEl.style.display = isDad ? 'flex' : 'none';
+          lockEl.style.display = isDad ? 'none' : 'block';
+        }
+
+        document.getElementById('allowTotalEarned').textContent = `${s.totalEarned.toLocaleString()}원`;
+        document.getElementById('allowTotalSub').textContent = `시험 지급 완료 ${s.examPaid.toLocaleString()}원 (대기 ${s.examPending.toLocaleString()}원 제외) · 별점 ${s.starEarned.toLocaleString()}원`;
+        document.getElementById('allowExamTotal').textContent = `${s.examPaid.toLocaleString()}원`;
+        document.getElementById('allowExamCount').textContent = `지급 완료 ${s.paidPerfect.length}회 × 2,000원`;
+        document.getElementById('allowStarTotal').textContent = `${s.starEarned.toLocaleString()}원`;
+        document.getElementById('allowStarCount').textContent = `완료 별 ${s.starCount}개 × ${s.unit.toLocaleString()}원`;
+        document.getElementById('starRewardLabel').textContent = `현재 ${s.unit.toLocaleString()}원`;
+        document.getElementById('starRewardInput').value = s.unit;
+
+        document.getElementById('allowLevelBadge').textContent = s.curLv.title;
+        document.getElementById('allowLevelPct').textContent = `${s.pct}%`;
+        document.getElementById('allowLevelFill').style.width = `${s.pct}%`;
+        document.getElementById('allowLevelMsg').textContent = s.remain > 0
+          ? `다음 레벨까지 ${s.remain.toLocaleString()}원 남았어요! 오늘도 멋지게 도전해 봐요 💪`
+          : '최고 레벨 달성! 정말 대단해요! 🎉';
+
+        const couponCountEl = document.getElementById('allowCouponCount');
+        const couponUseBtn = document.getElementById('allowCouponUseBtn');
+        const couponSubEl = document.getElementById('allowCouponSub');
+        if (couponCountEl) couponCountEl.textContent = `보유 ${s.remainingCoupons}장`;
+        if (couponUseBtn) {
+          couponUseBtn.style.display = isParent ? 'inline-block' : 'none';
+          couponUseBtn.disabled = s.remainingCoupons <= 0;
+        }
+        if (couponSubEl) {
+          couponSubEl.textContent = s.usedCoupons > 0
+            ? `총 ${s.earnedCoupons}장 획득 · ${s.usedCoupons}장 사용 완료`
+            : (s.remain > 0 ? `다음 레벨업하면 1시간 자유권 +1장!` : `최고 레벨 달성! 자유권 보상 모두 획득 🎉`);
+        }
+
+        const history = [
+          ...s.paidPerfect.map(e => ({ date: e.date || '', type: 'exam', title: `🏆 ${e.subject} ${e.type} 100점`, amount: 2000 })),
+          ...s.doneItems.map(item => ({ date: item.date, type: 'star', title: `⭐ ${item.title} 완료`, amount: s.unit }))
+        ].sort((a, b) => b.date.localeCompare(a.date));
+
+        const histEl = document.getElementById('allowanceHistoryList');
+        if (!history.length) {
+          histEl.innerHTML = `<div style="font-size:13px;color:#94a3b8;text-align:center;padding:14px 0;">아직 적립된 용돈 내역이 없어요.</div>`;
+        } else {
+          histEl.innerHTML = history.slice(0, 15).map(h => `
+            <div class="detail-row">
+              <div>
+                <div style="font-weight:800;">${escapeHtml(h.title)}</div>
+                <div style="font-size:12px;color:#64748b;">${escapeHtml(h.date)}</div>
+              </div>
+              <span class="tag ${h.type === 'exam' ? 'tag-gold' : 'tag-purple'}">+${h.amount.toLocaleString()}원</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      window.setStatPeriod = function (period) {
+        state.statPeriod = period;
+        document.querySelectorAll('.period-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.period === period);
+        });
+        renderStats();
+      };
+
+      function renderBars(containerId, entries, colorClass, unit) {
+        const el = document.getElementById(containerId);
+        if (!entries.length) {
+          el.innerHTML = `<div style="font-size:13px; color:#94a3b8; text-align:center; padding:12px 0;">표시할 기록이 없습니다.</div>`;
+          return;
+        }
+        const max = Math.max(...entries.map(x => x[1]), 1);
+        el.innerHTML = entries.map(([label, val]) => {
+          const pct = val <= 0 ? 0 : Math.max(4, Math.round((val / max) * 100));
+          return `
+            <div class="bar-row">
+              <div class="bar-label">${escapeHtml(label)}</div>
+              <div class="bar-track"><div class="bar-fill ${colorClass || ''}" style="width:${pct}%"></div></div>
+              <div class="bar-val">${val}${unit}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderStats() {
+        const today = getTodayStr();
+        const curMonth = today.slice(0, 7);
+        const curYear = today.slice(0, 4);
+        const p = state.statPeriod;
+        let targetDates = [];
+        let labelText = '';
+
+        if (p === 'daily') {
+          targetDates = [today];
+          labelText = `기준일: ${today}`;
+        } else if (p === 'weekly') {
+          targetDates = getWeekDates(today);
+          labelText = `이번 주: ${targetDates[0]} ~ ${targetDates[targetDates.length - 1]}`;
+        } else if (p === 'monthly') {
+          const dateSet = new Set([
+            ...Object.keys(state.datePlans).filter(d => d.startsWith(curMonth)),
+            ...state.exams.map(e => e.date).filter(d => d && d.startsWith(curMonth))
+          ]);
+          targetDates = Array.from(dateSet).sort();
+          if (!targetDates.length) targetDates = [today];
+          labelText = `기준월: ${curMonth} (${targetDates.length}일)`;
+        } else {
+          const dateSet = new Set([
+            ...Object.keys(state.datePlans).filter(d => d.startsWith(curYear)),
+            ...state.exams.map(e => e.date).filter(d => d && d.startsWith(curYear))
+          ]);
+          targetDates = Array.from(dateSet).sort();
+          if (!targetDates.length) targetDates = [today];
+          labelText = `기준년도: ${curYear}년 (${targetDates.length}일)`;
+        }
+
+        document.getElementById('statPeriodLabel').textContent = labelText;
+
+        let totalDone = 0, totalFail = 0, totalPossible = 0, totalExecMins = 0;
+        const rateEntries = [];
+        const itemStats = {};
+        const detailRows = [];
+
+        targetDates.forEach(dStr => {
+          const dayPlans = getPlansForDate(dStr);
+          let dayDone = 0;
+          dayPlans.forEach(plan => {
+            totalPossible++;
+            const key = (plan.title || '').trim() || plan.id;
+            if (!itemStats[key]) itemStats[key] = { title: plan.title, done: 0 };
+            const st = normalizeStatus(plan.status);
+            if (st === 'done') { totalDone++; dayDone++; itemStats[key].done++; }
+            if (st === 'fail') totalFail++;
+            const mins = calcMinutes(plan.startTime, plan.endTime);
+            if (mins > 0) totalExecMins += mins;
+            if (st !== 'none' || mins > 0) {
+              detailRows.push({
+                date: dStr, title: plan.title, planned: plan.plannedMinutes,
+                status: st, startTime: plan.startTime, endTime: plan.endTime, execMins: mins
+              });
+            }
+          });
+          if (dayPlans.length > 0) {
+            rateEntries.push([dStr.slice(5).replace('-', '/'), Math.round((dayDone / dayPlans.length) * 100)]);
+          }
+        });
+
+        const overallPct = totalPossible ? Math.round((totalDone / totalPossible) * 100) : 0;
+        const fExams = state.exams.filter(e => e && (
+          targetDates.includes(e.date) ||
+          (p === 'monthly' && (e.date || '').startsWith(curMonth)) ||
+          (p === 'yearly' && (e.date || '').startsWith(curYear))
+        ));
+        const avgExam = fExams.length ? Math.round((fExams.reduce((a, b) => a + (Number(b.score) || 0), 0) / fExams.length) * 10) / 10 : 0;
+
+        document.getElementById('kpiPlanRate').textContent = `${overallPct}%`;
+        document.getElementById('kpiPlanCounts').textContent = `${totalDone} / ${totalFail}`;
+        document.getElementById('kpiExecMins').textContent = formatMinutes(totalExecMins);
+        document.getElementById('kpiExamAvg').textContent = `${avgExam}점`;
+
+        renderBars('planRateChart', rateEntries, '', '%');
+        renderBars('planItemChart', Object.values(itemStats).map(s => [s.title, s.done]), 'emerald', '회');
+
+        const detailEl = document.getElementById('planDetailLog');
+        if (!detailRows.length) {
+          detailEl.innerHTML = `<div style="font-size:13px; color:#94a3b8; text-align:center; padding:12px 0;">기간 내 실행 기록이 없습니다.</div>`;
+        } else {
+          detailRows.sort((a, b) => b.date.localeCompare(a.date));
+          detailEl.innerHTML = detailRows.map(r => {
+            const stBadge = r.status === 'done'
+              ? `<span class="tag tag-gold">⭐ 완료</span>`
+              : (r.status === 'fail' ? `<span class="tag tag-emerald">🌱 다음엔 잘할께요</span>` : `<span class="tag tag-slate">빈칸</span>`);
+            const timeText = (r.startTime && r.endTime) ? `${r.startTime}~${r.endTime} (${r.execMins}분)` : '미기록';
+            return `
+              <div class="detail-row">
+                <div>
+                  <div style="font-weight:800;">${escapeHtml(r.title)} <span style="font-weight:600;color:#64748b;font-size:11px;">(${(p === 'yearly' || p === 'monthly') ? r.date : r.date.slice(5)})</span></div>
+                  <div style="font-size:12px;color:#64748b;">계획 ${r.planned}분 · 실행 ${timeText}</div>
+                </div>
+                ${stBadge}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderAll() {
+        document.getElementById('familyCodeText').textContent = `가족 코드: ${state.familyCode}`;
+        document.querySelectorAll('.role-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.role === state.role);
+        });
+        renderPlanTab();
+        renderExamList();
+        renderAllowanceTab();
+        if (state.activeTab === 'stats') renderStats();
+      }
+
+      window.addEventListener('error', function () { setSyncUI(false, '화면 오류가 발생했어요'); });
+      window.addEventListener('unhandledrejection', function () { setSyncUI(false, '처리 중 오류가 발생했어요'); });
+      loadLocalCache();
+      renderAll();
+      pullFromFirebase(true);
+      setInterval(() => pullFromFirebase(false), 4000);
+    })();
+  </script>
+</body>
+</html>
